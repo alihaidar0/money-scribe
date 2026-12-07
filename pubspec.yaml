@@ -10,7 +10,7 @@ environment:
 dependencies:
   archive: 4.7.1
   biometric_signature: 13.3.0
-  bloc: 9.2.1
+  bloc: 9.2.2
   bloc_concurrency: 0.3.0
   country_flags: 4.1.2
   crypto: 3.0.8
