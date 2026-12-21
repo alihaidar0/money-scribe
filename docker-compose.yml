@@ -3,7 +3,7 @@ services:
     # Frozen to an exact build (tag and digest) by scripts/pin-image.sh, so the
     # toolchain only changes on purpose: through a Dependabot pull request or
     # by running the script again.
-    image: alihaidar199527/flutter-devcontainer:flutter-3.50.1.1@sha256:d72642678ab7a78d64a322ab913fcd1051157ddb62de92529799ae00b5e409b6
+    image: alihaidar199527/flutter-devcontainer:flutter-3.50.2.1@sha256:e69ac98fba2fae38747480be34e9285c4851b5cafb634789a65ece46af2edfc3
     # Reaps zombie processes (adb, Gradle daemons, dart) so they do not pile up.
     init: true
     entrypoint: ["/workspace/scripts/entrypoint.dev.sh"]
