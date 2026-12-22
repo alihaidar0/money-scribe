@@ -11,8 +11,9 @@ part of 'debts_client.dart';
 // ignore_for_file: type=lint
 // ignore_for_file: unnecessary_brace_in_string_interps,no_leading_underscores_for_local_identifiers,unused_element,unnecessary_string_interpolations,unused_element_parameter,avoid_unused_constructor_parameters,unreachable_from_main,avoid_redundant_argument_values
 
-class _DebtsClient implements DebtsClient {
-  _DebtsClient(this._dio, {this.baseUrl, this.errorLogger});
+class _DebtsClient extends DebtsClient {
+  _DebtsClient._(this._dio, Dio _transport, {this.baseUrl, this.errorLogger})
+    : super._(_transport);
 
   final Dio _dio;
 
@@ -21,72 +22,56 @@ class _DebtsClient implements DebtsClient {
   final ParseErrorLogger? errorLogger;
 
   @override
-  Future<PaginatedDebtList> debtList({
-    String? cursor,
-    Direction? direction,
-    int? limit,
-    String? search,
-    List<Status2>? status,
-    DateTime? today,
-  }) async {
-    final _extra = <String, dynamic>{};
-    final queryParameters = <String, dynamic>{
-      r'cursor': cursor,
-      r'direction': direction,
-      r'limit': limit,
-      r'search': search,
-      r'status': status,
-      r'today': today?.toIso8601String(),
-    };
-    queryParameters.removeWhere((k, v) => v == null);
-    final _headers = <String, dynamic>{};
-    const Map<String, dynamic>? _data = null;
-    final _options = _setStreamType<PaginatedDebtList>(
-      Options(method: 'GET', headers: _headers, extra: _extra)
-          .compose(
-            _dio.options,
-            '/api/v1/debts/',
-            queryParameters: queryParameters,
-            data: _data,
-          )
-          .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
-    );
-    final _result = await _dio.fetch<Map<String, Object?>>(_options);
-    late PaginatedDebtList _value;
-    try {
-      _value = PaginatedDebtList.fromJson(_result.data!);
-    } on Object catch (e, s) {
-      errorLogger?.logError(e, s, _options, response: _result);
-      rethrow;
-    }
-    return _value;
-  }
-
-  @override
-  Future<Debt> debtCreate({
+  Future<Debt$Response> debtCreate({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearerAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearerAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
     required String idempotencyKey,
     required DebtCreateRequest body,
   }) async {
     final _extra = <String, dynamic>{};
+    _extra.addAll(extra);
     final queryParameters = <String, dynamic>{};
-    final _headers = <String, dynamic>{r'Idempotency-Key': idempotencyKey};
+    queryParameters.removeWhere((k, v) => v == null);
+    final _headers = <String, dynamic>{
+      r'Accept': 'application/json',
+      r'Content-Type': 'application/json',
+      r'Idempotency-Key': idempotencyKey,
+    };
     _headers.removeWhere((k, v) => v == null);
     final _data = <String, dynamic>{};
     _data.addAll(body.toJson());
-    final _options = _setStreamType<Debt>(
-      Options(method: 'POST', headers: _headers, extra: _extra)
+    final _options = _setStreamType<Debt$Response>(
+      Options(
+            method: 'POST',
+            headers: _headers,
+            extra: _extra,
+            contentType: 'application/json',
+          )
           .compose(
             _dio.options,
             '/api/v1/debts/',
             queryParameters: queryParameters,
             data: _data,
+            cancelToken: cancelToken,
           )
           .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
     );
     final _result = await _dio.fetch<Map<String, Object?>>(_options);
-    late Debt _value;
+    late Debt$Response _value;
     try {
-      _value = Debt.fromJson(_result.data!);
+      _value = Debt$Response.fromJson(_result.data!);
     } on Object catch (e, s) {
       errorLogger?.logError(e, s, _options, response: _result);
       rethrow;
@@ -95,28 +80,46 @@ class _DebtsClient implements DebtsClient {
   }
 
   @override
-  Future<Debt> debtRead({required String id, DateTime? today}) async {
+  Future<Debt$Response> debtRead({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearerAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearerAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+    String? today,
+  }) async {
     final _extra = <String, dynamic>{};
-    final queryParameters = <String, dynamic>{
-      r'today': today?.toIso8601String(),
-    };
+    _extra.addAll(extra);
+    final queryParameters = <String, dynamic>{r'today': today};
     queryParameters.removeWhere((k, v) => v == null);
-    final _headers = <String, dynamic>{};
+    final _headers = <String, dynamic>{r'Accept': 'application/json'};
+    _headers.removeWhere((k, v) => v == null);
     const Map<String, dynamic>? _data = null;
-    final _options = _setStreamType<Debt>(
+    final _options = _setStreamType<Debt$Response>(
       Options(method: 'GET', headers: _headers, extra: _extra)
           .compose(
             _dio.options,
             '/api/v1/debts/${id}/',
             queryParameters: queryParameters,
             data: _data,
+            cancelToken: cancelToken,
           )
           .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
     );
     final _result = await _dio.fetch<Map<String, Object?>>(_options);
-    late Debt _value;
+    late Debt$Response _value;
     try {
-      _value = Debt.fromJson(_result.data!);
+      _value = Debt$Response.fromJson(_result.data!);
     } on Object catch (e, s) {
       errorLogger?.logError(e, s, _options, response: _result);
       rethrow;
@@ -125,45 +128,32 @@ class _DebtsClient implements DebtsClient {
   }
 
   @override
-  Future<Debt> debtUpdate({
-    required String id,
+  Future<void> debtDelete({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearerAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearerAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
     String? ifMatch,
-    PatchedDebtUpdateRequest? body,
+    required String id,
   }) async {
     final _extra = <String, dynamic>{};
+    _extra.addAll(extra);
     final queryParameters = <String, dynamic>{};
     queryParameters.removeWhere((k, v) => v == null);
-    final _headers = <String, dynamic>{r'If-Match': ifMatch};
-    _headers.removeWhere((k, v) => v == null);
-    final _data = <String, dynamic>{};
-    _data.addAll(body?.toJson() ?? <String, dynamic>{});
-    final _options = _setStreamType<Debt>(
-      Options(method: 'PATCH', headers: _headers, extra: _extra)
-          .compose(
-            _dio.options,
-            '/api/v1/debts/${id}/',
-            queryParameters: queryParameters,
-            data: _data,
-          )
-          .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
-    );
-    final _result = await _dio.fetch<Map<String, Object?>>(_options);
-    late Debt _value;
-    try {
-      _value = Debt.fromJson(_result.data!);
-    } on Object catch (e, s) {
-      errorLogger?.logError(e, s, _options, response: _result);
-      rethrow;
-    }
-    return _value;
-  }
-
-  @override
-  Future<void> debtDelete({required String id, String? ifMatch}) async {
-    final _extra = <String, dynamic>{};
-    final queryParameters = <String, dynamic>{};
-    queryParameters.removeWhere((k, v) => v == null);
-    final _headers = <String, dynamic>{r'If-Match': ifMatch};
+    final _headers = <String, dynamic>{
+      r'Accept': 'application/json',
+      r'If-Match': ifMatch,
+    };
     _headers.removeWhere((k, v) => v == null);
     const Map<String, dynamic>? _data = null;
     final _options = _setStreamType<void>(
@@ -173,6 +163,7 @@ class _DebtsClient implements DebtsClient {
             '/api/v1/debts/${id}/',
             queryParameters: queryParameters,
             data: _data,
+            cancelToken: cancelToken,
           )
           .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
     );
@@ -180,31 +171,57 @@ class _DebtsClient implements DebtsClient {
   }
 
   @override
-  Future<Debt> debtRepaymentCreate({
+  Future<Debt$Response> debtRepaymentCreate({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearerAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearerAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
     required String idempotencyKey,
     required String id,
     required RepaymentInputRequest body,
   }) async {
     final _extra = <String, dynamic>{};
+    _extra.addAll(extra);
     final queryParameters = <String, dynamic>{};
-    final _headers = <String, dynamic>{r'Idempotency-Key': idempotencyKey};
+    queryParameters.removeWhere((k, v) => v == null);
+    final _headers = <String, dynamic>{
+      r'Accept': 'application/json',
+      r'Content-Type': 'application/json',
+      r'Idempotency-Key': idempotencyKey,
+    };
     _headers.removeWhere((k, v) => v == null);
     final _data = <String, dynamic>{};
     _data.addAll(body.toJson());
-    final _options = _setStreamType<Debt>(
-      Options(method: 'POST', headers: _headers, extra: _extra)
+    final _options = _setStreamType<Debt$Response>(
+      Options(
+            method: 'POST',
+            headers: _headers,
+            extra: _extra,
+            contentType: 'application/json',
+          )
           .compose(
             _dio.options,
             '/api/v1/debts/${id}/repayments/',
             queryParameters: queryParameters,
             data: _data,
+            cancelToken: cancelToken,
           )
           .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
     );
     final _result = await _dio.fetch<Map<String, Object?>>(_options);
-    late Debt _value;
+    late Debt$Response _value;
     try {
-      _value = Debt.fromJson(_result.data!);
+      _value = Debt$Response.fromJson(_result.data!);
     } on Object catch (e, s) {
       errorLogger?.logError(e, s, _options, response: _result);
       rethrow;
@@ -213,66 +230,50 @@ class _DebtsClient implements DebtsClient {
   }
 
   @override
-  Future<Debt> debtRepaymentUpdate({
+  Future<Debt$Response> debtRepaymentDelete({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearerAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearerAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    String? ifMatch,
     required String id,
     required String repaymentId,
-    String? ifMatch,
-    PatchedRepaymentInputRequest? body,
   }) async {
     final _extra = <String, dynamic>{};
+    _extra.addAll(extra);
     final queryParameters = <String, dynamic>{};
     queryParameters.removeWhere((k, v) => v == null);
-    final _headers = <String, dynamic>{r'If-Match': ifMatch};
-    _headers.removeWhere((k, v) => v == null);
-    final _data = <String, dynamic>{};
-    _data.addAll(body?.toJson() ?? <String, dynamic>{});
-    final _options = _setStreamType<Debt>(
-      Options(method: 'PATCH', headers: _headers, extra: _extra)
-          .compose(
-            _dio.options,
-            '/api/v1/debts/${id}/repayments/${repaymentId}/',
-            queryParameters: queryParameters,
-            data: _data,
-          )
-          .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
-    );
-    final _result = await _dio.fetch<Map<String, Object?>>(_options);
-    late Debt _value;
-    try {
-      _value = Debt.fromJson(_result.data!);
-    } on Object catch (e, s) {
-      errorLogger?.logError(e, s, _options, response: _result);
-      rethrow;
-    }
-    return _value;
-  }
-
-  @override
-  Future<Debt> debtRepaymentDelete({
-    required String id,
-    required String repaymentId,
-    String? ifMatch,
-  }) async {
-    final _extra = <String, dynamic>{};
-    final queryParameters = <String, dynamic>{};
-    queryParameters.removeWhere((k, v) => v == null);
-    final _headers = <String, dynamic>{r'If-Match': ifMatch};
+    final _headers = <String, dynamic>{
+      r'Accept': 'application/json',
+      r'If-Match': ifMatch,
+    };
     _headers.removeWhere((k, v) => v == null);
     const Map<String, dynamic>? _data = null;
-    final _options = _setStreamType<Debt>(
+    final _options = _setStreamType<Debt$Response>(
       Options(method: 'DELETE', headers: _headers, extra: _extra)
           .compose(
             _dio.options,
             '/api/v1/debts/${id}/repayments/${repaymentId}/',
             queryParameters: queryParameters,
             data: _data,
+            cancelToken: cancelToken,
           )
           .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
     );
     final _result = await _dio.fetch<Map<String, Object?>>(_options);
-    late Debt _value;
+    late Debt$Response _value;
     try {
-      _value = Debt.fromJson(_result.data!);
+      _value = Debt$Response.fromJson(_result.data!);
     } on Object catch (e, s) {
       errorLogger?.logError(e, s, _options, response: _result);
       rethrow;

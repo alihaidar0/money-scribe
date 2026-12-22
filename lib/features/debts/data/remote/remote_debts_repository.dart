@@ -1,5 +1,5 @@
 import 'package:dio/dio.dart';
-import 'package:money_scribe/core/api/export.dart' as api;
+import 'package:money_scribe/core/api/exports.dart' as api;
 import 'package:money_scribe/core/errors/data_exception.dart';
 import 'package:money_scribe/core/money/currency.dart';
 import 'package:money_scribe/core/money/money.dart';
@@ -31,8 +31,8 @@ class RemoteDebtsRepository implements DebtsRepository {
     required this._defaultCurrency,
   });
 
-  /// The debts calls over [dio], which carries the token of the session and
-  /// renews it. [defaultCurrency] is the one the settings of the account hold.
+  /// The debts calls over [dio], which carries the token of the Session$Response and
+  /// renews it. [defaultCurrency] is the one the Settings$Response of the account hold.
   /// The keys of the adds that wait for an answer live in [keys].
   factory create({
     required Dio dio,
@@ -114,10 +114,12 @@ class RemoteDebtsRepository implements DebtsRepository {
           body: api.DebtCreateRequest(
             direction: DebtsWire.directionToWire(draft.direction),
             person: person,
-            amount: draft.amount.toDecimalString(),
+            amount: api.Amount(draft.amount.toDecimalString()),
             currency: DebtsWire.currencyToWire(draft.amount.currency),
-            startDate: draft.startDate,
-            dueDate: draft.dueDate,
+            startDate: DebtsWire.dayToWire(draft.startDate),
+            dueDate: draft.dueDate == null
+                ? null
+                : DebtsWire.dayToWire(draft.dueDate!),
             note: note,
           ),
         ),
@@ -142,9 +144,11 @@ class RemoteDebtsRepository implements DebtsRepository {
         body: api.PatchedDebtUpdateRequest(
           direction: DebtsWire.directionToWire(draft.direction),
           person: ApiText.clean(draft.person),
-          amount: draft.amount.toDecimalString(),
-          startDate: draft.startDate,
-          dueDate: draft.dueDate,
+          amount: api.Amount(draft.amount.toDecimalString()),
+          startDate: DebtsWire.dayToWire(draft.startDate),
+          dueDate: draft.dueDate == null
+              ? null
+              : DebtsWire.dayToWire(draft.dueDate!),
           note: ApiText.clean(draft.note),
         ),
       ),
@@ -180,8 +184,8 @@ class RemoteDebtsRepository implements DebtsRepository {
           idempotencyKey: WriteSafetyHeaders.idempotencyKey(key),
           id: debtId,
           body: api.RepaymentInputRequest(
-            amount: draft.amount.toDecimalString(),
-            date: draft.date,
+            amount: api.Amount(draft.amount.toDecimalString()),
+            date: DebtsWire.dayToWire(draft.date),
           ),
         ),
       ),
@@ -207,8 +211,8 @@ class RemoteDebtsRepository implements DebtsRepository {
         repaymentId: repaymentId,
         ifMatch: WriteSafetyHeaders.ifMatch(version),
         body: api.PatchedRepaymentInputRequest(
-          amount: draft.amount.toDecimalString(),
-          date: draft.date,
+          amount: api.Amount(draft.amount.toDecimalString()),
+          date: DebtsWire.dayToWire(draft.date),
         ),
       ),
       (failure) => _mapChange(failure, draft.amount.currency),

@@ -117,7 +117,11 @@ void main() {
         find.textContaining('The account is on the real server'),
         findsOneWidget,
       );
-      // The switches of the screens that are still fake stay.
+      expect(
+        find.textContaining('Financial records are also saved there'),
+        findsOneWidget,
+      );
+      // The demo and display controls are still visible.
       expect(find.text('Server'), findsOneWidget);
       expect(find.text('Language'), findsOneWidget);
     });
@@ -127,6 +131,7 @@ void main() {
     ) async {
       await openPanel(tester);
 
+      expect(find.textContaining('No server configured'), findsOneWidget);
       expect(find.text('Sign in, next attempt'), findsOneWidget);
       expect(find.text('6-digit codes and new codes'), findsOneWidget);
     });

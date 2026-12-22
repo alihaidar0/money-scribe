@@ -1,4 +1,4 @@
-import 'package:money_scribe/core/api/export.dart';
+import 'package:money_scribe/core/api/exports.dart';
 import 'package:money_scribe/core/payments/payment_mode.dart';
 import 'package:money_scribe/features/settings/data/remote/remote_settings.dart';
 import 'package:money_scribe/features/settings/domain/pay_schedule.dart';

@@ -22,7 +22,7 @@ Exception mapCommonFailure(ApiFailure failure) {
   return failure.toDataException();
 }
 
-/// Why the server ended the session, from the code of its final `401`. A code
+/// Why the server ended the Session$Response, from the code of its final `401`. A code
 /// this version of the app does not know, or none, is [SignOutReason.other].
 SignOutReason signOutReasonOf(String? code) => switch (code) {
   'session_limit_reached' => SignOutReason.tooManyDevices,
@@ -142,7 +142,7 @@ Exception mapPasswordResetConfirmFailure(ApiFailure failure) {
 }
 
 /// Change the password: `400 invalid_password` (the current password is
-/// wrong, `attr` `current_password`: a `400`, so the session handling is not
+/// wrong, `attr` `current_password`: a `400`, so the Session$Response handling is not
 /// triggered), `400 password_unchanged` or another refused new password
 /// (`password_*`), `429 password_attempts_exceeded` (5 wrong current passwords
 /// lock this and the account deletion) or `throttled`.

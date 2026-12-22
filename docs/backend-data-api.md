@@ -1,15 +1,15 @@
-# Money data, reports, sessions and CSV (agreed with the backend)
+# Money data, reports, sessions and CSV
 
-The second API step after authentication ([`backend-api.md`](backend-api.md), section 7) and after the
-salary step: accounts, categories, transactions, debts, reports, the Overview, active sessions with the
-security activity, and the CSV export and import. It was agreed with the backend developer in a written
-exchange and is recorded in the backend repository as issues #63 to #69
-(`alihaidar0/money-scribe-backend`).
+The [pinned contract](../api/openapi.yaml) covers accounts, categories,
+transactions, debts, reports, Overview, sessions, security activity and CSV
+transfer. See [the API guide](backend-api.md) for authentication and salary.
 
-**Status: agreed, not built.** No endpoint of this page is in a pinned contract yet. The app keeps reading
-invented data from its fake repositories until the backend tells the app that an endpoint has merged and
-gives the commit to pin. **When a contract is pinned, the contract wins over this page.** Nothing here
-contains real data; every example uses invented values.
+The app uses remote repositories for these features when `API_BASE_URL` is set
+to a valid address. Demo builds use invented records. For wire formats and
+endpoints, the contract at [the recorded revision](../api/BACKEND_VERSION)
+takes precedence over this summary.
+
+The table tracks the original implementation order in the backend repository.
 
 | Issue | What it adds | Order |
 | --- | --- | --- |

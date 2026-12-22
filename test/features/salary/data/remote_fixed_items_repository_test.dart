@@ -106,7 +106,7 @@ void main() {
       expect(lastRequest().method, 'POST');
       expect(lastRequest().path, '/api/v1/salary/months/2026-10/fixed-items/');
       expect(lastRequest().headers['Idempotency-Key'], '"key-1-aaaaaaaaaaaa"');
-      expect(lastRequest().data, {
+      expect(requestData(lastRequest()), {
         'name': 'Scholarship',
         'amount': '5000.00',
         'kind': 'income',
@@ -217,7 +217,7 @@ void main() {
       expect(lastRequest().method, 'PATCH');
       expect(lastRequest().path, '/api/v1/salary/fixed-items/$_id/');
       expect(lastRequest().headers['If-Match'], '"1"');
-      expect(lastRequest().data, {
+      expect(requestData(lastRequest()), {
         'name': 'Grant',
         'amount': '6000.00',
         'kind': 'income',
@@ -321,7 +321,7 @@ void main() {
       );
       expect(lastRequest().headers['Idempotency-Key'], '"key-1-aaaaaaaaaaaa"');
       // No `from`: the server takes the most recent saved month before it.
-      expect(lastRequest().data, <String, Object?>{});
+      expect(requestData(lastRequest()), <String, Object?>{});
       expect(items.map((item) => item.name), ['Scholarship', 'Rent']);
     });
 

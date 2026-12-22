@@ -8,7 +8,7 @@ import 'package:money_scribe/features/reports/domain/debts_report.dart';
 import 'package:money_scribe/features/reports/domain/month_report.dart';
 import 'package:money_scribe/features/reports/domain/reports_repository.dart';
 
-/// Reports made of invented figures, until the server exists. It follows the
+/// Reports with invented data for demo builds. It follows the
 /// demo panel: no data, one payment or two (a month saved on the Salary screen
 /// keeps its own schedule), slow, failing or offline.
 class FakeReportsRepository implements ReportsRepository {

@@ -6,7 +6,7 @@ import 'package:money_scribe/features/debts/data/fake/debts_seed.dart';
 import 'package:money_scribe/features/debts/domain/debt.dart';
 import 'package:money_scribe/features/debts/domain/debts_repository.dart';
 
-/// Debts made of invented figures, until the server exists. It follows the
+/// Debts with invented data for demo builds. It follows the
 /// demo panel: no data, slow, failing or offline. What the app adds, changes
 /// or deletes is kept in memory for as long as it runs.
 ///

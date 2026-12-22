@@ -9,6 +9,9 @@ analyzer:
     - android/**
     - ios/**
     - web/**
+  errors:
+    # Suppress Flutter SDK material.dart deprecation warnings until migration
+    deprecated_member_use: ignore
 
 linter:
   rules:

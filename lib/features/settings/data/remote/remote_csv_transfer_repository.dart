@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
-import 'package:money_scribe/core/api/export.dart' as api;
+import 'package:money_scribe/core/api/exports.dart' as api;
 import 'package:money_scribe/core/errors/data_exception.dart';
 import 'package:money_scribe/core/ids/uuid_v4.dart';
 import 'package:money_scribe/core/network/api_failure.dart';
@@ -13,6 +13,7 @@ import 'package:money_scribe/features/settings/data/csv/csv_device.dart';
 import 'package:money_scribe/features/settings/data/csv/csv_file_reader.dart';
 import 'package:money_scribe/features/settings/domain/csv_transfer.dart';
 import 'package:money_scribe/features/settings/domain/csv_transfer_repository.dart';
+import 'package:money_scribe/features/transactions/data/remote/transactions_wire.dart';
 
 /// The CSV export and import on the server: the real [CsvTransferRepository].
 ///
@@ -66,12 +67,14 @@ class RemoteCsvTransferRepository implements CsvTransferRepository {
       for (final dataset in CsvDataset.values)
         if (request.kinds.contains(dataset.kind)) dataset,
     ];
-    final body = api.ExportRequestRequest(
+    final body = api.ExportRequestRequest$Request(
       kinds: [for (final dataset in datasets) _wire(dataset.kind)],
       // Sent exactly as typed.
       currentPassword: password,
-      from: request.from,
-      to: request.to,
+      from: request.from == null
+          ? null
+          : TransactionsWire.dayToWire(request.from!),
+      to: request.to == null ? null : TransactionsWire.dayToWire(request.to!),
     );
     final Response<List<int>> answer;
     try {
@@ -124,7 +127,7 @@ class RemoteCsvTransferRepository implements CsvTransferRepository {
     final created = _CreatedNames(file);
     for (final chunk in _chunks(file)) {
       final answer = await _send(chunk, dryRun: true);
-      imported += answer.imported;
+      imported += answer.imported.toInt();
       problems.addAll(created.without(chunk, _problems(chunk.kind, answer)));
     }
     return CsvImportResult(imported: imported, problems: problems);
@@ -140,7 +143,7 @@ class RemoteCsvTransferRepository implements CsvTransferRepository {
     while (run.next < run.chunks.length) {
       final chunk = run.chunks[run.next];
       final key = run.key ??= _newKey();
-      final api.ImportResult answer;
+      final api.ImportResult$Response answer;
       try {
         answer = await _send(chunk, dryRun: false, key: key);
       } on _CallFailed catch (failed) {
@@ -161,7 +164,7 @@ class RemoteCsvTransferRepository implements CsvTransferRepository {
     return CsvImportResult(imported: run.imported, problems: run.problems);
   }
 
-  Future<api.ImportResult> _send(
+  Future<api.ImportResult$Response> _send(
     _Chunk chunk, {
     required bool dryRun,
     String? key,
@@ -188,7 +191,7 @@ class RemoteCsvTransferRepository implements CsvTransferRepository {
       );
       final data = answer.data;
       if (data == null) throw const ServerException();
-      return api.ImportResult.fromJson(data);
+      return api.ImportResult$Response.fromJson(data);
     } on DioException catch (error) {
       final failure = ApiFailure.from(error);
       if (dryRun) throw failure.toDataException();
@@ -258,7 +261,10 @@ class RemoteCsvTransferRepository implements CsvTransferRepository {
     return [...groups.values, ...loose];
   }
 
-  static List<CsvProblem> _problems(CsvDataKind kind, api.ImportResult answer) {
+  static List<CsvProblem> _problems(
+    CsvDataKind kind,
+    api.ImportResult$Response answer,
+  ) {
     return [
       for (final problem in answer.problems)
         CsvProblem(

@@ -113,7 +113,10 @@ void main() {
 
       expect(lastRequest().method, 'POST');
       expect(lastRequest().path, '/api/v1/accounts/');
-      expect(lastRequest().data, {'name': 'Travel card', 'kind': 'card'});
+      expect(requestData(lastRequest()), {
+        'name': 'Travel card',
+        'kind': 'card',
+      });
       expect(lastRequest().headers['Idempotency-Key'], '"key-1-aaaaaaaaaaaa"');
       expect(account.id, _id);
     });
@@ -125,7 +128,7 @@ void main() {
         const AccountDraft(name: 'Trav\u202Eel', kind: AccountKind.card),
       );
 
-      expect(lastRequest().data, {'name': 'Travel', 'kind': 'card'});
+      expect(requestData(lastRequest()), {'name': 'Travel', 'kind': 'card'});
     });
 
     test('a retry after a lost answer uses the same key', () async {
@@ -196,7 +199,7 @@ void main() {
       expect(lastRequest().method, 'PATCH');
       expect(lastRequest().path, '/api/v1/accounts/$_id/');
       expect(lastRequest().headers['If-Match'], '"3"');
-      expect(lastRequest().data, {'name': 'Main card', 'kind': 'card'});
+      expect(requestData(lastRequest()), {'name': 'Main card', 'kind': 'card'});
       expect(account.version, 4);
     });
 

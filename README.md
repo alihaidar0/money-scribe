@@ -1,8 +1,11 @@
 # Money Scribe
 
-A professional personal finance tracker: monthly salary, recurring income and
-expenses, purchases and debts. The data lives on the server and the app shows it
-online; only simple settings, such as the language, stay on the device.
+Track monthly salary, recurring income and expenses, purchases and debts.
+Compare pay periods, review reports and transfer records by CSV.
+
+Connected builds store financial records on the server. The app keeps simple
+preferences and protected sign-in and lock information on the device. Demo
+builds without a server address use invented data in memory.
 
 [![CI](https://github.com/alihaidar0/money-scribe/actions/workflows/ci.yml/badge.svg)](https://github.com/alihaidar0/money-scribe/actions/workflows/ci.yml)
 [![Build](https://github.com/alihaidar0/money-scribe/actions/workflows/build.yml/badge.svg)](https://github.com/alihaidar0/money-scribe/actions/workflows/build.yml)
@@ -18,13 +21,13 @@ Android, iOS and web.
 
 | Component | Version |
 | --- | --- |
-| Flutter | 3.47.8 (stable) |
-| Dart | 3.13.7 |
-| Dev container image | `alihaidar199527/flutter-devcontainer:flutter-3.47.8.1` |
+| Flutter | 3.50.0 (stable) |
+| Dart | 3.14.0 |
+| Dev container image | `alihaidar199527/flutter-devcontainer:flutter-3.50.0.1` |
 | Node.js (git tooling) | 24 |
 | pnpm | 12.9.1 |
 | Husky | 9.1.7 |
-| commitlint | 21.2.4 |
+| commitlint | 21.3.0 |
 
 Application libraries and their exact versions are pinned in `pubspec.yaml` and
 `pubspec.lock`.

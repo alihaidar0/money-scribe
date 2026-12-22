@@ -75,11 +75,8 @@ Future<void> main() async {
   );
   final pushMessaging = await createPushMessagingRepository();
 
-  // A build with a server address (`API_BASE_URL`) has the real account; one
-  // without keeps the fake one. Everything else is still fake and lives in
-  // memory: connecting a feature replaces it here and deletes its `data/fake/`
-  // folder (`docs/architecture.md`). A wrong address stops the app here, with
-  // a message, rather than falling back to fake data.
+  // A valid API_BASE_URL selects remote account and financial repositories.
+  // An empty value selects the in-memory demo. Invalid addresses fail here.
   final apiConfig = ApiConfig.current;
   final demo = DemoController(fakeAccount: apiConfig == null);
   final languageRepository = SharedPreferencesLanguageRepository(preferences);

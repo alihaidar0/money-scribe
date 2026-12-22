@@ -1,5 +1,5 @@
 import 'package:dio/dio.dart';
-import 'package:money_scribe/core/api/export.dart' as api;
+import 'package:money_scribe/core/api/exports.dart' as api;
 import 'package:money_scribe/core/dates/year_month.dart';
 import 'package:money_scribe/core/money/currency.dart';
 import 'package:money_scribe/core/network/api_failure.dart';
@@ -13,7 +13,7 @@ import 'package:money_scribe/features/reports/domain/reports_repository.dart';
 
 /// The Reports on the server: the real [ReportsRepository].
 ///
-/// A month is read from two calls made together, the Overview and the month
+/// A month is read from two calls made together, the Overview$Response and the month
 /// report, so the income and the spending of the reports are the Overview's
 /// and the categories add up to them. Every call asks for the default currency
 /// of the account; records in other currencies are not in the figures, and
@@ -28,9 +28,9 @@ class RemoteReportsRepository implements ReportsRepository {
     Stream<void> changes = const Stream<void>.empty(),
   }) : _saved = changes;
 
-  /// The calls over [dio], which carries the token of the session and renews
-  /// it. [defaultCurrency] is the one the settings of the account hold, and
-  /// [partsCycle] the pay days of its settings, which cut a month paid twice
+  /// The calls over [dio], which carries the token of the Session$Response and renews
+  /// it. [defaultCurrency] is the one the Settings$Response of the account hold, and
+  /// [partsCycle] the pay days of its Settings$Response, which cut a month paid twice
   /// into parts.
   factory create({
     required Dio dio,
@@ -62,20 +62,30 @@ class RemoteReportsRepository implements ReportsRepository {
   @override
   Future<MonthReport?> month(YearMonth month) async {
     if (month.year < 2000 || month.year > 2099) return null;
-    final currency = ReportsWire.currencyToQuery(await _defaultCurrency());
+    final currencyCode = ReportsWire.currencyToQuery(await _defaultCurrency());
+    final overviewCurrency = api.OverviewMonthCurrency.values.firstWhere(
+      (e) => e.value == currencyCode,
+    );
+    final reportCurrency = api.ReportMonthCurrency.values.firstWhere(
+      (e) => e.value == currencyCode,
+    );
     final answers = await Future.wait<Object>([
       callApi(
-        () => _overview.overviewMonth(month: month.param, currency: currency),
+        () => _overview.overviewMonth(
+          month: month.param,
+          currency: overviewCurrency,
+        ),
         _map,
       ),
       callApi(
-        () => _reports.reportMonth(month: month.param, currency: currency),
+        () =>
+            _reports.reportMonth(month: month.param, currency: reportCurrency),
         _map,
       ),
     ]);
     return ReportsWire.month(
-      overview: answers[0] as api.Overview,
-      report: answers[1] as api.MonthReport,
+      overviewData: answers[0] as api.Overview$Response,
+      report: answers[1] as api.MonthReport$Response,
       month: month,
       partsCycle: await _partsCycle(),
     );

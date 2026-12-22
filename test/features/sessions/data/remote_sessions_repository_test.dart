@@ -191,7 +191,7 @@ void main() {
 
       expect(lastRequest().method, 'POST');
       expect(lastRequest().path, '/api/v1/auth/sessions/revoke-others/');
-      expect(lastRequest().data, {'current_password': ' My Pass '});
+      expect(requestData(lastRequest()), {'current_password': ' My Pass '});
       expect(result, const OthersSignedOut(sessionsEnded: 2, keysRemoved: 3));
     });
 

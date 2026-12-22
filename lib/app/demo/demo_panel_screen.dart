@@ -17,7 +17,7 @@ import 'package:money_scribe/features/settings/domain/theme_choice.dart';
 /// The demo panel of staging builds: forces what the fake data does, so every
 /// screen and state can be seen without a server, and jumps to the screens
 /// that no button leads to. It is a tool for the people building the app, so
-/// it is in English only, and it is deleted together with the fake data.
+/// it is in English only.
 class DemoPanelScreen extends StatelessWidget {
   const new({super.key});
 
@@ -38,11 +38,11 @@ class DemoPanelScreen extends StatelessWidget {
             children: [
               _Note(
                 demo.fakeAccount
-                    ? 'Staging builds only. The server does not exist yet, so '
-                          'these switches decide what the fake data answers.'
-                    : 'Staging builds only. The account is on the real '
-                          'server; these switches decide what the fake data '
-                          'of the other screens answers.',
+                    ? 'No server configured. These switches control the '
+                          'in-memory demo data.'
+                    : 'The account is on the real server. Financial records '
+                          'are also saved there. Demo switches only affect '
+                          'in-memory data.',
               ),
               const _Heading('Language'),
               const _LanguagePicker(),

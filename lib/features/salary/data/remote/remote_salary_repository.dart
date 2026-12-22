@@ -1,5 +1,5 @@
 import 'package:dio/dio.dart';
-import 'package:money_scribe/core/api/export.dart' as api;
+import 'package:money_scribe/core/api/exports.dart' as api;
 import 'package:money_scribe/core/dates/year_month.dart';
 import 'package:money_scribe/core/network/api_failure.dart';
 import 'package:money_scribe/core/network/call_api.dart';
@@ -14,7 +14,7 @@ import 'package:money_scribe/features/salary/domain/salary_repository.dart';
 class RemoteSalaryRepository implements SalaryRepository {
   new({required this._client, required this._baseUrl});
 
-  /// The salary calls over [dio], which carries the token of the session and
+  /// The salary calls over [dio], which carries the token of the Session$Response and
   /// renews it.
   factory create({required Dio dio}) {
     return RemoteSalaryRepository(
@@ -51,7 +51,7 @@ class RemoteSalaryRepository implements SalaryRepository {
 
   @override
   Future<List<SalaryMonth>> savedMonths() async {
-    final wire = await readAllPages<api.SalaryMonth>((next) async {
+    final wire = await readAllPages<api.SalaryMonth$Response>((next) async {
       final page = await callApi(
         () => _client.salaryMonthList(
           cursor: cursorOfNextPage(next, baseUrl: _baseUrl),

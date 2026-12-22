@@ -6,7 +6,7 @@ import 'package:money_scribe/features/salary/domain/salary_defaults.dart';
 import 'package:money_scribe/features/salary/domain/salary_month.dart';
 import 'package:money_scribe/features/salary/domain/salary_repository.dart';
 
-/// Saved salaries made of invented figures, until the server exists. It follows
+/// Saved salaries with invented data for demo builds. It follows
 /// the demo panel: no data, one payment or two, slow, failing or offline. What
 /// the app saves or deletes is kept in memory for as long as it runs.
 class FakeSalaryRepository implements SalaryRepository {

@@ -1,5 +1,5 @@
 import 'package:dio/dio.dart';
-import 'package:money_scribe/core/api/export.dart' as api;
+import 'package:money_scribe/core/api/exports.dart' as api;
 import 'package:money_scribe/core/network/api_failure.dart';
 import 'package:money_scribe/core/network/call_api.dart';
 import 'package:money_scribe/core/network/paged.dart';
@@ -48,7 +48,7 @@ class RemoteSessionsRepository implements SessionsRepository {
   Future<SessionsPage> ended({String? cursor}) async {
     final page = await callApi(
       () => _sessions.authSessionList(
-        status: api.Status.ended,
+        status: api.AuthSessionListStatus.ended,
         cursor: cursor,
         limit: _pageSize,
       ),
@@ -77,7 +77,7 @@ class RemoteSessionsRepository implements SessionsRepository {
     final result = await callApi(
       // The password is sent exactly as typed.
       () => _sessions.authSessionRevokeOthers(
-        body: api.RevokeOthersRequest(currentPassword: password),
+        body: api.RevokeOthersRequest$Request(currentPassword: password),
       ),
       (failure) =>
           failure.statusCode == 400 && failure.hasCode('invalid_password')

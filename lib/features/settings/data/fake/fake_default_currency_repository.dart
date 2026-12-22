@@ -2,7 +2,7 @@ import 'package:money_scribe/core/demo/demo_settings.dart';
 import 'package:money_scribe/core/money/currency.dart';
 import 'package:money_scribe/features/settings/domain/default_currency_repository.dart';
 
-/// A default currency that lives in memory, until the server exists. It
+/// A default currency stored in memory for demo builds. It
 /// follows the demo panel's slow, failing and offline answers.
 class FakeDefaultCurrencyRepository implements DefaultCurrencyRepository {
   new({required this._demo});

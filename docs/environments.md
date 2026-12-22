@@ -43,7 +43,8 @@ The web build has no flavors: it uses `--dart-define=APP_ENV=<environment>` only
 
 **The address of the server** (`API_BASE_URL`) is a variable of the GitHub environment and a line in
 the local, ignored file `.env.<environment>`; the signed Android build writes the file from the
-variable. An empty value means "no server": the app keeps its fake data. See
+variable. An empty value selects in-memory demo repositories for account
+and financial data. An invalid non-empty address fails at startup. See
 [`backend-api.md`](backend-api.md), section 6.
 
 **The public Turnstile site key** (`TURNSTILE_SITE_KEY`) of the sign-in bot check is kept the same way:
@@ -121,14 +122,17 @@ with every console step and command, is in
   it. The iOS bundle IDs will mirror the Android IDs.
 - **Google Play.** Later, a merge into `main` can also upload the App Bundle (first to an
   internal or closed track); see the end of [`android-signing.md`](android-signing.md).
+
+## Android privacy and notifications
+
 - **Secure window (Android).** The production build sets `FLAG_SECURE` on its window
   (`SECURE_WINDOW` in `android/app/build.gradle.kts`, read by `MainActivity`): the app is blank in the
   recent-apps list and cannot be captured by a screenshot or a screen recording. Staging builds leave it
   off, so the screens can be checked. iOS has no flavors yet; hiding the app in its app switcher comes
   with the iOS work.
 - **Firebase Cloud Messaging.** In the app, Firebase is used for push notifications only (the
-  build workflow also uses App Distribution, see above); the backend
-  (sign-in and data storage) is still undecided, and Analytics and crash reporting stay off.
+  build workflow also uses App Distribution, see above). The Django backend handles
+  sign-in and financial records. Analytics and crash reporting stay off.
   Each flavor gets its own `google-services.json` in `android/app/src/<flavor>/` (the file
   name is ignored by Git), from one Firebase project per environment, registered with the
   application IDs above. The build workflow writes the file from a secret of the GitHub

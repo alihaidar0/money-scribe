@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:dio/dio.dart';
-import 'package:money_scribe/core/api/export.dart' as api;
+import 'package:money_scribe/core/api/exports.dart' as api;
 import 'package:money_scribe/core/errors/data_exception.dart';
 import 'package:money_scribe/core/network/api_failure.dart';
 import 'package:money_scribe/core/network/call_api.dart';
@@ -21,7 +21,7 @@ import 'package:money_scribe/features/transactions/domain/accounts_repository.da
 class RemoteAccountsRepository implements AccountsRepository {
   new({required this._client, required this._keys, required this._baseUrl});
 
-  /// The accounts calls over [dio], which carries the token of the session and
+  /// The accounts calls over [dio], which carries the token of the Session$Response and
   /// renews it. The keys of the adds that wait for an answer live in [keys].
   factory create({required Dio dio, IdempotencyKeys? keys}) {
     return RemoteAccountsRepository(
@@ -46,7 +46,7 @@ class RemoteAccountsRepository implements AccountsRepository {
 
   @override
   Future<List<Account>> accounts() async {
-    final wire = await readAllPages<api.Account>((next) async {
+    final wire = await readAllPages<api.Account$Response>((next) async {
       final page = await callApi(
         () => _client.accountList(
           cursor: cursorOfNextPage(next, baseUrl: _baseUrl),

@@ -1,4 +1,4 @@
-import 'package:money_scribe/core/api/export.dart' as api;
+import 'package:money_scribe/core/api/exports.dart' as api;
 import 'package:money_scribe/core/dates/year_month.dart';
 import 'package:money_scribe/core/errors/data_exception.dart';
 import 'package:money_scribe/core/money/currency.dart';
@@ -17,14 +17,11 @@ import 'package:money_scribe/features/salary/domain/salary_result.dart';
 /// `ServerException`.
 abstract final class SalaryWire {
   static Currency currency(api.CurrencyEnum wire) {
-    return Currency.tryFromCode(wire.json ?? '') ??
-        (throw const ServerException());
+    return Currency.tryFromCode(wire.value) ?? (throw const ServerException());
   }
 
   static api.CurrencyEnum currencyToWire(Currency currency) {
-    final wire = api.CurrencyEnum.fromJson(currency.code);
-    if (wire == api.CurrencyEnum.$unknown) throw const ServerException();
-    return wire;
+    return api.CurrencyEnum.values.firstWhere((e) => e.value == currency.code);
   }
 
   /// An amount as the server writes it: a decimal string with the digits of
@@ -37,7 +34,6 @@ abstract final class SalaryWire {
     return switch (wire) {
       api.PaymentModeEnum.onePayment => PaymentMode.onePayment,
       api.PaymentModeEnum.twoPayments => PaymentMode.twoPayments,
-      api.PaymentModeEnum.$unknown => throw const ServerException(),
     };
   }
 
@@ -48,16 +44,24 @@ abstract final class SalaryWire {
     };
   }
 
-  static SalaryMonth month(api.SalaryMonth wire) {
+  static SalaryMonth month(api.SalaryMonth$Response wire) {
     final month = YearMonth.tryParse(wire.month);
     if (month == null) throw const ServerException();
-    final currency = SalaryWire.currency(wire.currency);
-    final mode = paymentMode(wire.paymentMode);
+    final currencyEnum = api.CurrencyEnum.values.firstWhere(
+      (e) => e.value == wire.currency.value,
+      orElse: () => throw const ServerException(),
+    );
+    final currency = SalaryWire.currency(currencyEnum);
+    final paymentModeEnum = api.PaymentModeEnum.values.firstWhere(
+      (e) => e.value == wire.paymentMode.value,
+      orElse: () => throw const ServerException(),
+    );
+    final mode = paymentMode(paymentModeEnum);
     return SalaryMonth(
       month: month,
       inputs: SalaryInputs(
-        baseSalary: money(wire.baseSalary, currency),
-        foodPerDay: money(wire.foodPerDay, currency),
+        baseSalary: money(wire.baseSalary.value, currency),
+        foodPerDay: money(wire.foodPerDay.value, currency),
         workingDaysInMonth: wire.workingDaysInMonth,
         workingHoursInMonth: wire.workingHoursInMonth,
         extraHoursHundredths: wire.extraHoursHundredths,
@@ -76,19 +80,20 @@ abstract final class SalaryWire {
   /// the month's [mode] has and add up to the total after tax; otherwise the
   /// answer breaks the contract.
   static SalaryFigures figures(
-    api.SalaryMonth wire,
+    api.SalaryMonth$Response wire,
     Currency currency,
     PaymentMode mode,
   ) {
-    Money? payment(api.PartEnum part) {
+    Money? payment(String part) {
       for (final entry in wire.payments) {
-        if (entry.partValue == part) return money(entry.amount, currency);
+        if (entry.part.value == part)
+          return money(entry.amount.value, currency);
       }
       return null;
     }
 
-    final first = payment(api.PartEnum.first);
-    final second = payment(api.PartEnum.second);
+    final first = payment('first');
+    final second = payment('second');
     final twoPayments = mode == PaymentMode.twoPayments;
     final payments = [?first, ?second];
     if (first == null ||
@@ -98,7 +103,7 @@ abstract final class SalaryWire {
     }
 
     final results = wire.results;
-    final totalAfterTax = money(results.totalAfterTax, currency);
+    final totalAfterTax = money(results.totalAfterTax.value, currency);
     final paid = payments.fold(Money.zero(currency), (sum, pay) => sum + pay);
     if (paid != totalAfterTax) throw const ServerException();
 
@@ -106,17 +111,19 @@ abstract final class SalaryWire {
     final secondBalance = balances.second;
     return SalaryFigures(
       result: SalaryResult(
-        foodAllowance: money(results.foodAllowance, currency),
-        extraHoursPay: money(results.extraHoursPay, currency),
-        incomeBeforeTax: money(results.incomeBeforeTax, currency),
-        tax: money(results.tax, currency),
+        foodAllowance: money(results.foodAllowance.value, currency),
+        extraHoursPay: money(results.extraHoursPay.value, currency),
+        incomeBeforeTax: money(results.incomeBeforeTax.value, currency),
+        tax: money(results.tax.value, currency),
         totalAfterTax: totalAfterTax,
         payments: payments,
       ),
       balances: SalaryBalances(
-        first: money(balances.first, currency),
-        second: secondBalance == null ? null : money(secondBalance, currency),
-        month: money(balances.month, currency),
+        first: money(balances.first.value, currency),
+        second: secondBalance == null
+            ? null
+            : money(secondBalance.value, currency),
+        month: money(balances.month.value, currency),
       ),
     );
   }
@@ -126,14 +133,20 @@ abstract final class SalaryWire {
   static api.SalaryMonthInputRequest monthInput(SalaryMonth month) {
     final inputs = month.inputs;
     return api.SalaryMonthInputRequest(
-      currency: currencyToWire(inputs.baseSalary.currency),
-      baseSalary: inputs.baseSalary.toDecimalString(),
-      foodPerDay: inputs.foodPerDay.toDecimalString(),
+      currency: api.CurrencyEnum.values.firstWhere(
+        (e) => e.value == inputs.baseSalary.currency.code,
+        orElse: () => throw const ServerException(),
+      ),
+      baseSalary: api.Amount(inputs.baseSalary.toDecimalString()),
+      foodPerDay: api.Amount(inputs.foodPerDay.toDecimalString()),
       workingDaysInMonth: inputs.workingDaysInMonth,
       workingHoursInMonth: inputs.workingHoursInMonth,
       extraHoursHundredths: inputs.extraHoursHundredths,
       taxRateBasisPoints: inputs.taxRateBasisPoints,
-      paymentMode: paymentModeToWire(inputs.paymentMode),
+      paymentMode: api.PaymentModeEnum.values.firstWhere(
+        (e) => e.value == paymentModeToWire(inputs.paymentMode),
+        orElse: () => throw const ServerException(),
+      ),
       workingDaysFirstHalf: inputs.paymentMode == PaymentMode.twoPayments
           ? inputs.workingDaysFirstHalf
           : null,
@@ -142,54 +155,66 @@ abstract final class SalaryWire {
     );
   }
 
-  static SalaryDefaults defaults(api.Defaults wire) {
-    final currency = SalaryWire.currency(wire.currency);
+  static SalaryDefaults defaults(api.Defaults$Response wire) {
+    final currencyEnum = api.CurrencyEnum.values.firstWhere(
+      (e) => e.value == wire.currency.value,
+      orElse: () => throw const ServerException(),
+    );
+    final currency = SalaryWire.currency(currencyEnum);
+    final paymentModeEnum = api.PaymentModeEnum.values.firstWhere(
+      (e) => e.value == wire.paymentMode.value,
+      orElse: () => throw const ServerException(),
+    );
     final baseSalary = wire.baseSalary;
     final foodPerDay = wire.foodPerDay;
     return SalaryDefaults(
-      paymentMode: paymentMode(wire.paymentMode),
+      paymentMode: paymentMode(paymentModeEnum),
       firstPayDay: wire.firstPayDay,
       secondPayDay: wire.secondPayDay,
       currency: currency,
-      baseSalary: baseSalary == null ? null : money(baseSalary, currency),
-      foodPerDay: foodPerDay == null ? null : money(foodPerDay, currency),
+      baseSalary: baseSalary == null ? null : money(baseSalary.value, currency),
+      foodPerDay: foodPerDay == null ? null : money(foodPerDay.value, currency),
       workingHoursInMonth: wire.workingHoursInMonth,
       taxRateBasisPoints: wire.taxRateBasisPoints,
     );
   }
 
-  static FixedItem fixedItem(api.FixedItem wire) {
-    final currency = SalaryWire.currency(wire.currency);
+  static FixedItem fixedItem(api.FixedItem$Response wire) {
+    final currencyEnum = api.CurrencyEnum.values.firstWhere(
+      (e) => e.value == wire.currency.value,
+      orElse: () => throw const ServerException(),
+    );
+    final currency = SalaryWire.currency(currencyEnum);
     return FixedItem(
       id: wire.id,
       name: wire.name,
-      amount: money(wire.amount, currency),
-      kind: switch (wire.kind) {
-        api.KindEnum.income => FixedItemKind.income,
-        api.KindEnum.expense => FixedItemKind.expense,
-        api.KindEnum.$unknown => throw const ServerException(),
+      amount: money(wire.amount.value, currency),
+      kind: switch (wire.kind.value) {
+        'income' => FixedItemKind.income,
+        'expense' => FixedItemKind.expense,
+        _ => throw const ServerException(),
       },
-      part: switch (wire.partValue) {
-        api.PartEnum.first => FixedItemPart.first,
-        api.PartEnum.second => FixedItemPart.second,
-        api.PartEnum.$unknown => throw const ServerException(),
+      part: switch (wire.part.value) {
+        'first' => FixedItemPart.first,
+        'second' => FixedItemPart.second,
+        _ => throw const ServerException(),
       },
       day: wire.day,
       version: wire.version,
     );
   }
 
-  static api.KindEnum kindToWire(FixedItemKind kind) {
+  static String kindToWire(FixedItemKind kind) {
     return switch (kind) {
-      FixedItemKind.income => api.KindEnum.income,
-      FixedItemKind.expense => api.KindEnum.expense,
+      FixedItemKind.income => 'income',
+      FixedItemKind.expense => 'expense',
     };
   }
 
-  static api.PartEnum partToWire(FixedItemPart part) {
+  static String partToWire(FixedItemPart part) {
     return switch (part) {
-      FixedItemPart.first => api.PartEnum.first,
-      FixedItemPart.second => api.PartEnum.second,
+      FixedItemPart.first => 'first',
+      FixedItemPart.second => 'second',
     };
   }
 }

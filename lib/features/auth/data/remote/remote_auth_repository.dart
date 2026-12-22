@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:dio/dio.dart';
-import 'package:money_scribe/core/api/export.dart';
+import 'package:money_scribe/core/api/exports.dart';
 import 'package:money_scribe/core/device/device_info.dart';
 import 'package:money_scribe/core/device/time_zone_source.dart';
 import 'package:money_scribe/core/errors/data_exception.dart';
@@ -130,7 +130,7 @@ class RemoteAuthRepository implements AuthRepository {
     required String password,
     String? challengeToken,
   }) async {
-    final body = SignInRequest(
+    final body = SignInRequest$Request(
       email: email,
       // Sent as typed: never trimmed, never checked against a policy.
       password: password,
@@ -161,7 +161,7 @@ class RemoteAuthRepository implements AuthRepository {
 
   /// Starts the session of a sign-in made with the fingerprint key (see
   /// `RemoteDeviceKeyRepository`): the same session a password sign-in starts.
-  Future<void> startSessionFrom(SignedInResponse answer) async {
+  Future<void> startSessionFrom(SignedInResponse$Response answer) async {
     _accountId = answer.user.id;
     await _startSession(answer.accessToken, answer.refreshToken);
     _lockedUntil = null;
@@ -173,7 +173,7 @@ class RemoteAuthRepository implements AuthRepository {
     required String email,
     required String password,
   }) async {
-    final body = RegisterRequest(
+    final body = RegisterRequest$Request(
       name: ApiText.clean(name),
       email: email,
       password: password,
@@ -269,7 +269,7 @@ class RemoteAuthRepository implements AuthRepository {
     await _call(
       () => _plain.authPasswordResetConfirm(
         // Sent as typed: never trimmed, never checked against a policy.
-        body: PasswordResetConfirmRequest(
+        body: PasswordResetConfirmRequest$Request(
           resetToken: token,
           password: newPassword,
         ),
@@ -327,7 +327,7 @@ class RemoteAuthRepository implements AuthRepository {
     final answer = await _call(
       // Sent as typed: the password is never trimmed.
       () => _authenticated.authEmailChangeRequest(
-        body: EmailChangeRequestRequest(
+        body: EmailChangeRequestRequest$Request(
           email: email.trim(),
           currentPassword: password,
         ),
@@ -372,7 +372,10 @@ class RemoteAuthRepository implements AuthRepository {
     final answer = await _call(
       () => _authenticated.authPasswordChange(
         // Sent as typed: never trimmed, never checked against a policy.
-        body: ChangePasswordRequest(currentPassword: current, password: next),
+        body: ChangePasswordRequest$Request(
+          currentPassword: current,
+          password: next,
+        ),
       ),
       mapChangePasswordFailure,
     );
@@ -387,7 +390,7 @@ class RemoteAuthRepository implements AuthRepository {
     await _call(
       () => _authenticated.authAccountDelete(
         // Sent as typed: never trimmed.
-        body: DeleteAccountRequest(password: password),
+        body: DeleteAccountRequest$Request(password: password),
       ),
       mapDeleteAccountFailure,
     );

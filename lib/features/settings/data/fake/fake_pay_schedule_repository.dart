@@ -2,7 +2,7 @@ import 'package:money_scribe/core/demo/demo_settings.dart';
 import 'package:money_scribe/features/settings/domain/pay_schedule.dart';
 import 'package:money_scribe/features/settings/domain/pay_schedule_repository.dart';
 
-/// A pay schedule that lives in memory, until the server exists.
+/// A pay schedule stored in memory for demo builds.
 class FakePayScheduleRepository implements PayScheduleRepository {
   new({required this._demo});
 

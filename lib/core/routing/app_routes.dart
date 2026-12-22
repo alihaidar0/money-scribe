@@ -109,7 +109,7 @@ abstract final class AppRoutes {
     return month == null ? fixedItems : '$fixedItems?month=${month.param}';
   }
 
-  /// The demo panel of staging builds. It goes away with the fake data.
+  /// The demo panel is available in staging builds only.
   static const demo = '/demo';
 
   /// The screens a signed-in person has no reason to see: they lead to the

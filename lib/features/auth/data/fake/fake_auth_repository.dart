@@ -8,7 +8,7 @@ import 'package:money_scribe/features/auth/domain/auth_repository.dart';
 import 'package:money_scribe/features/auth/domain/password_problem.dart';
 import 'package:money_scribe/features/auth/domain/sign_out_reason.dart';
 
-/// An account that lives in memory, until the server exists. It accepts any
+/// An in-memory demo account. It accepts any
 /// email and password and any code, unless the demo panel says otherwise (see
 /// [DemoSettings]), so every screen of the flow can be reached. It answers the
 /// way the server does: the same waits, the same refusals.

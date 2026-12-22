@@ -1,4 +1,4 @@
-import 'package:money_scribe/core/api/export.dart' as api;
+import 'package:money_scribe/core/api/exports.dart' as api;
 import 'package:money_scribe/features/sessions/domain/device_session.dart';
 import 'package:money_scribe/features/sessions/domain/security_event.dart';
 
@@ -8,21 +8,22 @@ import 'package:money_scribe/features/sessions/domain/security_event.dart';
 /// "unknown" and shown with generic wording, so a newer server never breaks an
 /// older app.
 abstract final class SessionsWire {
-  static SessionPlatform platform(api.PlatformEnum? wire) {
+  static SessionPlatform platform(String? wire) {
     return switch (wire) {
-      api.PlatformEnum.android => SessionPlatform.android,
-      api.PlatformEnum.ios => SessionPlatform.ios,
-      api.PlatformEnum.web => SessionPlatform.web,
-      api.PlatformEnum.$unknown || null => SessionPlatform.unknown,
+      'android' => SessionPlatform.android,
+      'ios' => SessionPlatform.ios,
+      'web' => SessionPlatform.web,
+      _ => SessionPlatform.unknown,
     };
   }
 
-  static SignInMethod method(api.SignInMethodEnum? wire) {
-    return switch (wire) {
-      api.SignInMethodEnum.password => SignInMethod.password,
-      api.SignInMethodEnum.emailCode => SignInMethod.emailCode,
-      api.SignInMethodEnum.deviceKey => SignInMethod.deviceKey,
-      api.SignInMethodEnum.$unknown || null => SignInMethod.unknown,
+  static SignInMethod method(api.SessionSignInMethod? wire) {
+    final value = wire?.value;
+    return switch (value) {
+      'password' => SignInMethod.password,
+      'email_code' => SignInMethod.emailCode,
+      'device_key' => SignInMethod.deviceKey,
+      _ => SignInMethod.unknown,
     };
   }
 
@@ -42,12 +43,12 @@ abstract final class SessionsWire {
     };
   }
 
-  static DeviceSession session(api.Session wire) {
+  static DeviceSession session(api.Session$Response wire) {
     return DeviceSession(
       id: wire.id,
       deviceId: wire.deviceId,
       deviceName: wire.deviceName,
-      platform: platform(wire.platform),
+      platform: platform(wire.platform?.value),
       osVersion: wire.osVersion,
       appVersion: wire.appVersion,
       signedInAt: wire.signedInAt,
@@ -61,42 +62,35 @@ abstract final class SessionsWire {
     );
   }
 
-  static SecurityEventType eventType(api.SecurityEventTypeEnum wire) {
-    return switch (wire) {
-      api.SecurityEventTypeEnum.signedIn => SecurityEventType.signedIn,
-      api.SecurityEventTypeEnum.signedOut => SecurityEventType.signedOut,
-      api.SecurityEventTypeEnum.sessionRevoked =>
-        SecurityEventType.sessionRevoked,
-      api.SecurityEventTypeEnum.sessionLimitReached =>
-        SecurityEventType.sessionLimitReached,
-      api.SecurityEventTypeEnum.passwordChanged =>
-        SecurityEventType.passwordChanged,
-      api.SecurityEventTypeEnum.passwordReset =>
-        SecurityEventType.passwordReset,
-      api.SecurityEventTypeEnum.emailChanged => SecurityEventType.emailChanged,
-      api.SecurityEventTypeEnum.deviceKeyAdded =>
-        SecurityEventType.deviceKeyAdded,
-      api.SecurityEventTypeEnum.deviceKeyRemoved =>
-        SecurityEventType.deviceKeyRemoved,
-      api.SecurityEventTypeEnum.tokenReuseDetected =>
-        SecurityEventType.tokenReuseDetected,
-      api.SecurityEventTypeEnum.dataExported => SecurityEventType.dataExported,
-      api.SecurityEventTypeEnum.dataImported => SecurityEventType.dataImported,
-      api.SecurityEventTypeEnum.$unknown => SecurityEventType.unknown,
+  static SecurityEventType eventType(api.SecurityEventType wire) {
+    return switch (wire.value) {
+      'signed_in' => SecurityEventType.signedIn,
+      'signed_out' => SecurityEventType.signedOut,
+      'session_revoked' => SecurityEventType.sessionRevoked,
+      'session_limit_reached' => SecurityEventType.sessionLimitReached,
+      'password_changed' => SecurityEventType.passwordChanged,
+      'password_reset' => SecurityEventType.passwordReset,
+      'email_changed' => SecurityEventType.emailChanged,
+      'device_key_added' => SecurityEventType.deviceKeyAdded,
+      'device_key_removed' => SecurityEventType.deviceKeyRemoved,
+      'token_reuse_detected' => SecurityEventType.tokenReuseDetected,
+      'data_exported' => SecurityEventType.dataExported,
+      'data_imported' => SecurityEventType.dataImported,
+      _ => SecurityEventType.unknown,
     };
   }
 
-  static SecurityEvent event(api.SecurityEvent wire) {
+  static SecurityEvent event(api.SecurityEvent$Response wire) {
     return SecurityEvent(
       id: wire.id,
       type: eventType(wire.type),
       occurredAt: wire.occurredAt,
       deviceName: wire.deviceName,
-      platform: wire.platform == null ? null : platform(wire.platform),
+      platform: wire.platform == null ? null : platform(wire.platform.value),
       appVersion: wire.appVersion,
       signInMethod: wire.signInMethod == null
           ? null
-          : method(wire.signInMethod),
+          : method(api.SessionSignInMethod(wire.signInMethod!.value)),
       sessionId: wire.sessionId,
       kinds: wire.kinds ?? const [],
       count: wire.count,

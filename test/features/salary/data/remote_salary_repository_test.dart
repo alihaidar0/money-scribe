@@ -397,7 +397,7 @@ void main() {
     test('sends the inputs, with the amounts as decimal strings', () async {
       await build().save(_month());
 
-      expect(lastRequest().data, {
+      expect(requestData(lastRequest()), {
         'currency': 'RUB',
         'base_salary': '100000.00',
         'food_per_day': '500.00',
@@ -415,7 +415,7 @@ void main() {
     test('one payment sends no days of the first half', () async {
       await build().save(_month(mode: PaymentMode.onePayment, firstHalf: 0));
 
-      final body = lastRequest().data as Map<String, dynamic>;
+      final body = requestData(lastRequest());
       expect(body['payment_mode'], 'one_payment');
       expect(body.containsKey('working_days_first_half'), isFalse);
     });

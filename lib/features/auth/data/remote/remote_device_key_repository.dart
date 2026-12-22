@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:money_scribe/core/api/export.dart';
+import 'package:money_scribe/core/api/exports.dart';
 import 'package:money_scribe/core/device/device_info.dart';
 import 'package:money_scribe/core/device/time_zone_source.dart';
 import 'package:money_scribe/core/errors/data_exception.dart';
@@ -56,8 +56,8 @@ class RemoteDeviceKeyRepository implements DeviceKeyRepository {
 
   final AuthRepository _auth;
 
-  /// Starts the session of a sign-in made with the key.
-  final Future<void> Function(SignedInResponse answer) _startSession;
+  /// Starts the Session$Response of a sign-in made with the key.
+  final Future<void> Function(SignedInResponse$Response answer) _startSession;
 
   final _changes = StreamController<void>.broadcast();
 
@@ -105,7 +105,7 @@ class RemoteDeviceKeyRepository implements DeviceKeyRepository {
       );
       await callApi(
         () => _authenticated.authDeviceKeyRegister(
-          body: DeviceKeyRegisterRequest(
+          body: DeviceKeyRegisterRequest$Request(
             // Sent as typed: never trimmed.
             currentPassword: password,
             publicKey: key.publicKey,
@@ -268,7 +268,7 @@ class RemoteDeviceKeyRepository implements DeviceKeyRepository {
     }
   }
 
-  DeviceKeyEntry? _entryOf(DeviceKey key) {
+  DeviceKeyEntry? _entryOf(DeviceKey$Response key) {
     final platform = switch (key.platform) {
       PlatformEnum.android => DevicePlatform.android,
       PlatformEnum.ios => DevicePlatform.ios,

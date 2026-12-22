@@ -5,7 +5,7 @@ import 'package:money_scribe/features/sessions/domain/device_session.dart';
 import 'package:money_scribe/features/sessions/domain/security_event.dart';
 import 'package:money_scribe/features/sessions/domain/sessions_repository.dart';
 
-/// Sessions and activity made of invented devices, until the server exists. It
+/// Demo sessions and activity for invented devices. It
 /// follows the demo panel: no data (an account that has only this device),
 /// slow, failing or offline, and a password that is wrong. What the app ends is
 /// kept in memory for as long as it runs.

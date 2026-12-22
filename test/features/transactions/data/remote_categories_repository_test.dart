@@ -118,7 +118,7 @@ void main() {
 
       expect(lastRequest().method, 'POST');
       expect(lastRequest().path, '/api/v1/categories/');
-      expect(lastRequest().data, {'name': 'Pets', 'icon': 'gifts'});
+      expect(requestData(lastRequest()), {'name': 'Pets', 'icon': 'gifts'});
       expect(lastRequest().headers['Idempotency-Key'], '"key-1-aaaaaaaaaaaa"');
       expect(category.isCustom, isTrue);
       expect(category.kind, CategoryKind.both);
@@ -192,7 +192,7 @@ void main() {
       expect(lastRequest().method, 'PATCH');
       expect(lastRequest().path, '/api/v1/categories/$_id/');
       expect(lastRequest().headers['If-Match'], '"1"');
-      expect(lastRequest().data, {'name': 'Cats', 'icon': 'health'});
+      expect(requestData(lastRequest()), {'name': 'Cats', 'icon': 'health'});
       expect(category.version, 2);
     });
 

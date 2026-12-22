@@ -3,7 +3,7 @@ import 'package:money_scribe/core/challenge/challenge_view_factory.dart';
 
 /// The bot challenge of a build with the fake account: a button that "solves"
 /// it, so the demo panel can force the challenge without a server or a web
-/// view. It goes away with the fake account.
+/// view. Connected builds use the real challenge.
 final class DemoChallengeViewFactory implements ChallengeViewFactory {
   const new();
 

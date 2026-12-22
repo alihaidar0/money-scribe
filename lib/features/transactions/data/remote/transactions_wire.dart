@@ -1,4 +1,4 @@
-import 'package:money_scribe/core/api/export.dart' as api;
+import 'package:money_scribe/core/api/exports.dart' as api;
 import 'package:money_scribe/core/categories/category_icon.dart';
 import 'package:money_scribe/core/dates/year_month.dart';
 import 'package:money_scribe/core/errors/data_exception.dart';
@@ -18,7 +18,7 @@ import 'package:money_scribe/features/transactions/domain/transactions_page.dart
 /// unknown currency, an amount that does not fit its currency, an unknown kind
 /// of transaction) breaks the contract, so it is a `ServerException`.
 abstract final class TransactionsWire {
-  static Account account(api.Account wire) {
+  static Account account(api.Account$Response wire) {
     return Account(
       id: wire.id,
       name: wire.name,
@@ -27,12 +27,12 @@ abstract final class TransactionsWire {
     );
   }
 
-  static AccountKind accountKind(api.AccountKindEnum wire) {
-    return switch (wire) {
-      api.AccountKindEnum.card => AccountKind.card,
-      api.AccountKindEnum.cash => AccountKind.cash,
-      api.AccountKindEnum.other ||
-      api.AccountKindEnum.$unknown => AccountKind.other,
+  static AccountKind accountKind(api.AccountKind kind) {
+    return switch (kind.value) {
+      'card' => AccountKind.card,
+      'cash' => AccountKind.cash,
+      'other' => AccountKind.other,
+      _ => AccountKind.other,
     };
   }
 
@@ -44,7 +44,7 @@ abstract final class TransactionsWire {
     };
   }
 
-  static TransactionCategory category(api.Category wire) {
+  static TransactionCategory category(api.Category$Response wire) {
     return TransactionCategory(
       id: wire.id,
       name: wire.name,
@@ -56,12 +56,12 @@ abstract final class TransactionsWire {
     );
   }
 
-  static CategoryKind categoryKind(api.CategoryKindEnum wire) {
-    return switch (wire) {
-      api.CategoryKindEnum.expense => CategoryKind.expense,
-      api.CategoryKindEnum.income => CategoryKind.income,
-      api.CategoryKindEnum.both ||
-      api.CategoryKindEnum.$unknown => CategoryKind.both,
+  static CategoryKind categoryKind(api.CategoryKind kind) {
+    return switch (kind.value) {
+      'expense' => CategoryKind.expense,
+      'income' => CategoryKind.income,
+      'both' => CategoryKind.both,
+      _ => CategoryKind.both,
     };
   }
 
@@ -90,21 +90,24 @@ abstract final class TransactionsWire {
   }
 
   static Currency currency(api.CurrencyEnum wire) {
-    return Currency.tryFromCode(wire.json ?? '') ??
-        (throw const ServerException());
+    return Currency.tryFromCode(wire.value) ?? (throw const ServerException());
   }
 
   static api.CurrencyEnum currencyToWire(Currency currency) {
-    final wire = api.CurrencyEnum.fromJson(currency.code);
-    if (wire == api.CurrencyEnum.$unknown) throw const ServerException();
-    return wire;
+    try {
+      return api.CurrencyEnum.values.firstWhere(
+        (e) => e.value == currency.code,
+      );
+    } catch (_) {
+      throw const ServerException();
+    }
   }
 
-  static TransactionKind transactionKind(api.KindEnum wire) {
-    return switch (wire) {
-      api.KindEnum.expense => TransactionKind.expense,
-      api.KindEnum.income => TransactionKind.income,
-      api.KindEnum.$unknown => throw const ServerException(),
+  static TransactionKind transactionKind(String value) {
+    return switch (value) {
+      'expense' => TransactionKind.expense,
+      'income' => TransactionKind.income,
+      _ => throw const ServerException(),
     };
   }
 
@@ -116,40 +119,46 @@ abstract final class TransactionsWire {
   }
 
   /// A day as a calendar day: midnight of the day, whatever the zone.
-  static DateTime day(DateTime date) =>
-      DateTime(date.year, date.month, date.day);
+  static DateTime day(String dateString) {
+    final date = DateTime.parse(dateString);
+    return DateTime(date.year, date.month, date.day);
+  }
 
-  static Transaction transaction(api.Transaction wire) {
-    final currency = TransactionsWire.currency(wire.currency);
+  static String dayToWire(DateTime date) {
+    return '${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
+  }
+
+  static Transaction transaction(api.Transaction$Response wire) {
+    final currency = TransactionsWire.currency(
+      api.CurrencyEnum.values.firstWhere(
+        (e) => e.value == wire.currency.value,
+        orElse: () => throw const ServerException(),
+      ),
+    );
+
     return Transaction(
       id: wire.id,
       amount:
-          Money.tryParse(wire.amount, currency) ??
+          Money.tryParse(wire.amount.value, currency) ??
           (throw const ServerException()),
-      kind: transactionKind(wire.kind),
+      kind: transactionKind(wire.kind.value),
       date: day(wire.date),
       categoryId: wire.categoryId,
       accountId: wire.accountId,
       note: wire.note,
-      part: part(wire.partValue, wire.partMonth),
+      part: part(wire.part?.value, wire.partMonth),
       version: wire.version,
     );
   }
 
   /// The payment an income joins, or `null` for an expense. A part without
   /// its month, or the reverse, breaks the contract.
-  static PayPart? part(api.PartEnum? wirePart, String? wireMonth) {
+  static PayPart? part(String? wirePart, String? wireMonth) {
     if (wirePart == null && wireMonth == null) return null;
     final month = YearMonth.tryParse(wireMonth);
     return switch (wirePart) {
-      api.PartEnum.first when month != null => PayPart(
-        month,
-        PeriodScope.firstPart,
-      ),
-      api.PartEnum.second when month != null => PayPart(
-        month,
-        PeriodScope.secondPart,
-      ),
+      'first' when month != null => PayPart(month, PeriodScope.firstPart),
+      'second' when month != null => PayPart(month, PeriodScope.secondPart),
       _ => throw const ServerException(),
     };
   }
@@ -166,13 +175,19 @@ abstract final class TransactionsWire {
     );
   }
 
-  static DayTotal dayTotal(api.DayTotal wire) {
+  static DayTotal dayTotal(api.DayTotal$Response wire) {
     return DayTotal(
       date: day(wire.date),
       totals: [
         for (final item in wire.totals)
-          Money.tryParse(item.total, currency(item.currency)) ??
-              (throw const ServerException()),
+          () {
+            final currencyEnum = api.CurrencyEnum.values.firstWhere(
+              (e) => e.value == item.currency.value,
+              orElse: () => throw const ServerException(),
+            );
+            return Money.tryParse(item.total.value, currency(currencyEnum)) ??
+                (throw const ServerException());
+          }(),
       ],
     );
   }

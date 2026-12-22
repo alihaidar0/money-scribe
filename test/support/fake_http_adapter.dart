@@ -61,6 +61,18 @@ Map<String, Object?> errorBody(
   };
 }
 
+/// Decodes request data to a Map for test assertions.
+///
+/// In swagger_parser 2.4.0+, request bodies are JSON strings instead of Maps.
+/// This helper decodes them back to Maps for backward-compatible test assertions.
+Map<String, Object?> requestData(RequestOptions options) {
+  final data = options.data;
+  if (data is String) {
+    return jsonDecode(data) as Map<String, Object?>;
+  }
+  return data as Map<String, Object?>;
+}
+
 /// A request that never got an answer.
 DioException connectionLost(RequestOptions options) {
   return DioException.connectionError(
