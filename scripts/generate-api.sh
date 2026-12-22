@@ -55,6 +55,8 @@ fi
 
 # ── Generate ────────────────────────────────────────────────────────────────
 echo "Generating the API client from api/openapi.yaml into ${api_dir} ..."
+# swagger_parser 2.4.0+ requires the output directory to be empty
+rm -rf "$api_dir"
 dart run swagger_parser
 dart run build_runner build --delete-conflicting-outputs
 dart format "$api_dir"
