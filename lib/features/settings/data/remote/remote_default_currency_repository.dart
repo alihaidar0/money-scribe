@@ -16,14 +16,13 @@ class RemoteDefaultCurrencyRepository implements DefaultCurrencyRepository {
   Future<Currency> load() async {
     final settings = await _settings.read();
     // A currency the app does not know is an answer that breaks the contract.
-    return Currency.tryFromCode(settings.defaultCurrency.json ?? '') ??
+    return Currency.tryFromCode(settings.defaultCurrency.value ?? '') ??
         (throw const ServerException());
   }
 
   @override
   Future<void> save(Currency currency) async {
     final code = CurrencyEnum.fromJson(currency.code);
-    if (code == CurrencyEnum.$unknown) throw const ServerException();
     await _settings.update(defaultCurrency: code);
   }
 }

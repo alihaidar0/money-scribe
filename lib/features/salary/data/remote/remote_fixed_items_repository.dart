@@ -22,7 +22,7 @@ import 'package:money_scribe/features/salary/domain/fixed_items_repository.dart'
 class RemoteFixedItemsRepository implements FixedItemsRepository {
   new({required this._client, required this._keys});
 
-  /// The fixed items calls over [dio], which carries the token of the session
+  /// The fixed items calls over [dio], which carries the token of the Session$Response
   /// and renews it. The keys of the adds that wait for an answer live in
   /// [keys].
   factory create({required Dio dio, IdempotencyKeys? keys}) {
@@ -67,12 +67,18 @@ class RemoteFixedItemsRepository implements FixedItemsRepository {
         (key) => _client.salaryFixedItemCreate(
           idempotencyKey: WriteSafetyHeaders.idempotencyKey(key),
           month: month.param,
-          body: api.FixedItemResponseInputRequest(
+          body: api.FixedItemInputRequest(
             name: ApiText.clean(draft.name),
-            amount: draft.amount.toDecimalString(),
-            kind: SalaryWire.kindToWire(draft.kind),
-            currency: SalaryWire.currencyToWire(draft.amount.currency),
-            partValue: SalaryWire.partToWire(draft.part),
+            amount: api.Amount(draft.amount.toDecimalString()),
+            kind: api.KindEnum.values.firstWhere(
+              (e) => e.value == SalaryWire.kindToWire(draft.kind),
+            ),
+            currency: api.CurrencyEnum.values.firstWhere(
+              (e) => e.value == draft.amount.currency.code,
+            ),
+            part: api.PartEnum.values.firstWhere(
+              (e) => e.value == SalaryWire.partToWire(draft.part),
+            ),
             day: draft.day,
           ),
         ),
@@ -95,10 +101,16 @@ class RemoteFixedItemsRepository implements FixedItemsRepository {
         ifMatch: WriteSafetyHeaders.ifMatch(version),
         body: api.PatchedFixedItemInputRequest(
           name: ApiText.clean(draft.name),
-          amount: draft.amount.toDecimalString(),
-          kind: SalaryWire.kindToWire(draft.kind),
-          currency: SalaryWire.currencyToWire(draft.amount.currency),
-          partValue: SalaryWire.partToWire(draft.part),
+          amount: api.Amount(draft.amount.toDecimalString()),
+          kind: api.KindEnum.values.firstWhere(
+            (e) => e.value == SalaryWire.kindToWire(draft.kind),
+          ),
+          currency: api.CurrencyEnum.values.firstWhere(
+            (e) => e.value == draft.amount.currency.code,
+          ),
+          part: api.PartEnum.values.firstWhere(
+            (e) => e.value == SalaryWire.partToWire(draft.part),
+          ),
           // No day (a month paid in one payment) is left out of the body, so
           // the server keeps the day it holds.
           day: draft.day,

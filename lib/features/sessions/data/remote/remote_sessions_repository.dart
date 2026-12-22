@@ -22,7 +22,7 @@ class RemoteSessionsRepository implements SessionsRepository {
   /// it.
   factory create({required Dio dio}) {
     return RemoteSessionsRepository(
-      sessions: api.SessionResponsesClient(dio),
+      sessions: api.SessionsClient(dio),
       baseUrl: dio.options.baseUrl,
     );
   }
@@ -30,7 +30,7 @@ class RemoteSessionsRepository implements SessionsRepository {
   /// How many ended sessions and activity entries a page holds.
   static const _pageSize = 50;
 
-  final api.SessionResponsesClient _sessions;
+  final api.SessionsClient _sessions;
   final String _baseUrl;
 
   /// The server does not push changes, and the screens load again when the
@@ -48,7 +48,7 @@ class RemoteSessionsRepository implements SessionsRepository {
   Future<SessionsPage> ended({String? cursor}) async {
     final page = await callApi(
       () => _sessions.authSessionList(
-        status: api.Status.ended,
+        status: api.AuthSessionListStatus.ended,
         cursor: cursor,
         limit: _pageSize,
       ),
@@ -77,7 +77,7 @@ class RemoteSessionsRepository implements SessionsRepository {
     final result = await callApi(
       // The password is sent exactly as typed.
       () => _sessions.authSessionRevokeOthers(
-        body: api.RevokeOthersRequest(currentPassword: password),
+        body: api.RevokeOthersRequest$Request(currentPassword: password),
       ),
       (failure) =>
           failure.statusCode == 400 && failure.hasCode('invalid_password')

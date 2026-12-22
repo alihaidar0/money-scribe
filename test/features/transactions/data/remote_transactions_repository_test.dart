@@ -341,7 +341,7 @@ void main() {
       expect(lastRequest().method, 'POST');
       expect(lastRequest().path, '/api/v1/transactions/');
       expect(lastRequest().headers['Idempotency-Key'], '"key-1-aaaaaaaaaaaa"');
-      expect(lastRequest().data, {
+      expect(requestData(lastRequest()), {
         'kind': 'expense',
         'amount': '12.50',
         'currency': 'USD',

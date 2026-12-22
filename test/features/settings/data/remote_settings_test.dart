@@ -75,8 +75,7 @@ void main() {
   List<RequestOptions> patches() =>
       server.requests.where((r) => r.method == 'PATCH').toList();
 
-  Map<String, dynamic> lastPatchBody() =>
-      patches().last.data as Map<String, dynamic>;
+  Map<String, dynamic> lastPatchBody() => requestData(patches().last);
 
   setUp(() {
     stored = _settings();

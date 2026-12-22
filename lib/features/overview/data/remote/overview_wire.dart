@@ -15,35 +15,78 @@ import 'package:money_scribe/features/overview/domain/overview_figures.dart';
 /// `ServerException`.
 abstract final class OverviewWire {
   static Currency currency(api.CurrencyEnum wire) {
-    return Currency.tryFromCode(wire.json ?? '') ??
-        (throw const ServerException());
+    return Currency.tryFromCode(wire.value) ?? (throw const ServerException());
   }
 
   /// The currency as the query of a call takes it.
-  static api.Currency currencyToQuery(Currency currency) {
-    final wire = api.Currency.fromJson(currency.code);
-    if (wire == api.Currency.$unknown) throw const ServerException();
-    return wire;
+  static api.CurrencyEnum currencyToQuery(Currency currency) {
+    try {
+      return api.CurrencyEnum.values.firstWhere(
+        (e) => e.value == currency.code,
+      );
+    } catch (_) {
+      throw const ServerException();
+    }
   }
 
   static Money amount(String wire, Currency currency) {
     return Money.tryParse(wire, currency) ?? (throw const ServerException());
   }
 
-  /// The figures of a block. The server sends the costs and the repayments as
-  /// positive amounts; the app keeps spending negative, and the debt movement
-  /// is what was received less what was repaid.
-  static OverviewFigures figures(api.OverviewBlock wire, Currency currency) {
+  /// The figures of a total block.
+  static OverviewFigures figuresFromTotal(
+    api.OverviewTotal$Response wire,
+    Currency currency,
+  ) {
     Money money(String text) => amount(text, currency);
     return OverviewFigures(
-      salary: money(wire.salary),
-      recurringIncome: money(wire.recurringIncome),
-      otherIncome: money(wire.incomeTransactions),
-      fixedCosts: -money(wire.fixedCosts),
-      purchases: -money(wire.purchases),
+      salary: money(wire.salary.value),
+      recurringIncome: money(wire.recurringIncome.value),
+      otherIncome: money(wire.incomeTransactions.value),
+      fixedCosts: -money(wire.fixedCosts.value),
+      purchases: -money(wire.purchases.value),
       debtMovements:
-          money(wire.debtRepaymentsReceived) - money(wire.debtRepaymentsMade),
-      reportedBalance: money(wire.balance),
+          money(wire.debtRepaymentsReceived.value) -
+          money(wire.debtRepaymentsMade.value),
+      reportedBalance: money(wire.balance.value),
+    );
+  }
+
+  /// The figures of first part block.
+  static OverviewFigures figuresFromFirstPart(
+    api.OverviewFirstPart$Response wire,
+    Currency currency,
+  ) {
+    Money money(String text) => amount(text, currency);
+    return OverviewFigures(
+      salary: money(wire.salary.value),
+      recurringIncome: money(wire.recurringIncome.value),
+      otherIncome: money(wire.incomeTransactions.value),
+      fixedCosts: -money(wire.fixedCosts.value),
+      purchases: -money(wire.purchases.value),
+      debtMovements:
+          money(wire.debtRepaymentsReceived.value) -
+          money(wire.debtRepaymentsMade.value),
+      reportedBalance: money(wire.balance.value),
+    );
+  }
+
+  /// The figures of second part block.
+  static OverviewFigures figuresFromSecondPart(
+    api.OverviewSecondPart$Response wire,
+    Currency currency,
+  ) {
+    Money money(String text) => amount(text, currency);
+    return OverviewFigures(
+      salary: money(wire.salary.value),
+      recurringIncome: money(wire.recurringIncome.value),
+      otherIncome: money(wire.incomeTransactions.value),
+      fixedCosts: -money(wire.fixedCosts.value),
+      purchases: -money(wire.purchases.value),
+      debtMovements:
+          money(wire.debtRepaymentsReceived.value) -
+          money(wire.debtRepaymentsMade.value),
+      reportedBalance: money(wire.balance.value),
     );
   }
 
@@ -51,51 +94,74 @@ abstract final class OverviewWire {
   /// two payments has both parts, a month paid once has neither; one part
   /// alone breaks the contract.
   static MonthOverview? overview(
-    api.Overview wire,
+    api.Overview$Response wire,
     YearMonth month, {
     required PayCycle partsCycle,
   }) {
     if (!wire.hasData) return null;
-    final currency = OverviewWire.currency(wire.currency);
+
+    final currencyEnum = api.CurrencyEnum.values.firstWhere(
+      (e) => e.value == wire.currency.value,
+      orElse: () => throw const ServerException(),
+    );
+    final currency = OverviewWire.currency(currencyEnum);
+
     final first = wire.firstPart;
     final second = wire.secondPart;
-    if ((first == null) != (second == null)) throw const ServerException();
     return MonthOverview(
       month: month,
-      total: figures(wire.total, currency),
-      firstPart: first == null ? null : figures(first, currency),
-      secondPart: second == null ? null : figures(second, currency),
-      cycle: first == null ? const PayCycle.onePayment() : partsCycle,
+      total: figuresFromTotal(wire.total, currency),
+      firstPart: figuresFromFirstPart(first, currency),
+      secondPart: figuresFromSecondPart(second, currency),
+      cycle: partsCycle,
       hasOtherCurrencies: wire.currencies.any(
-        (other) => other != wire.currency,
+        (other) => other.value != wire.currency.value,
       ),
     );
   }
 
   /// The debts that can be repaid, those past their due day first, as the
   /// debts report lists them in every currency.
-  static List<DebtChoice> debtChoices(api.DebtResponsesReport wire) {
-    DebtChoice choice(api.DebtResponseLine line, Currency currency, DebtStatus status) {
+  static List<DebtChoice> debtChoices(api.DebtsReport$Response wire) {
+    DebtChoice choice(
+      api.DebtLine$Response line,
+      Currency currency,
+      DebtStatus status,
+    ) {
+      final directionEnum = api.DebtDirectionEnum.values.firstWhere(
+        (e) => e.value == line.direction.value,
+        orElse: () => throw const ServerException(),
+      );
+
       return DebtChoice(
         id: line.id,
         person: line.person,
-        direction: switch (line.direction) {
-          api.DebtResponseDirectionEnum.lent => DebtDirection.lent,
-          api.DebtResponseDirectionEnum.borrowed => DebtDirection.borrowed,
-          api.DebtResponseDirectionEnum.$unknown => throw const ServerException(),
+        direction: switch (directionEnum) {
+          api.DebtDirectionEnum.lent => DebtDirection.lent,
+          api.DebtDirectionEnum.borrowed => DebtDirection.borrowed,
         },
-        remaining: amount(line.remaining, currency),
+        remaining: amount(line.remaining.value, currency),
         status: status,
       );
     }
 
     return [
-      for (final block in wire.byCurrency) ...[
-        for (final line in block.overdue)
-          choice(line, currency(block.currency), DebtStatus.overdue),
-        for (final line in block.open)
-          choice(line, currency(block.currency), DebtStatus.open),
-      ],
+      for (final block in wire.byCurrency)
+        ...[
+          () {
+            final currencyEnum = api.CurrencyEnum.values.firstWhere(
+              (e) => e.value == block.currency.value,
+              orElse: () => throw const ServerException(),
+            );
+            final blockCurrency = currency(currencyEnum);
+            return [
+              for (final line in block.overdue)
+                choice(line, blockCurrency, DebtStatus.overdue),
+              for (final line in block.open)
+                choice(line, blockCurrency, DebtStatus.open),
+            ];
+          }(),
+        ].expand((x) => x),
     ];
   }
 }

@@ -1544,7 +1544,7 @@ void main() {
 
       final request = lastRequest(path);
       expect(request.method, 'PATCH');
-      expect(request.data, {'name': '  Dana '});
+      expect(requestData(request), {'name': '  Dana '});
       expect(request.headers['Authorization'], 'Bearer access-1');
     });
 
@@ -1681,7 +1681,7 @@ void main() {
 
         final request = lastRequest(requestPath);
         expect(request.method, 'POST');
-        expect(request.data, {
+        expect(requestData(request), {
           'email': 'new@example.com',
           'current_password': '  a pass phrase ',
         });
@@ -1824,7 +1824,7 @@ void main() {
         await auth.resendCode(CodePurpose.changeEmail, password: 'again');
 
         final request = lastRequest(requestPath);
-        expect(request.data, {
+        expect(requestData(request), {
           'email': 'new@example.com',
           'current_password': 'again',
         });

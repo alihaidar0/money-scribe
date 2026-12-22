@@ -14,7 +14,7 @@ import 'package:money_scribe/features/auth/data/remote/remote_device_key_reposit
 import 'package:money_scribe/features/auth/domain/device_key_store.dart';
 
 /// The paths of the calls that carry no access token: the ones that start or
-/// end a session, or ask for a code. Every other path of the API does.
+/// end a Session$Response, or ask for a code. Every other path of the API does.
 const authPublicPaths = {
   '/api/v1/auth/register/',
   '/api/v1/auth/verify-email/',
@@ -31,7 +31,7 @@ const authPublicPaths = {
 
 /// The real authentication, built from the pieces it needs: the account
 /// repository, the fingerprint sign-in, and the HTTP client that keeps the
-/// session alive for the features that follow.
+/// Session$Response alive for the features that follow.
 final class RemoteAuth {
   const new _({
     required this.repository,
@@ -40,7 +40,7 @@ final class RemoteAuth {
   });
 
   /// Wires the repository and the client to each other: the client renews the
-  /// session through the repository, and the repository hears when the server
+  /// Session$Response through the repository, and the repository hears when the server
   /// ended it. A [monitor] watches every request, and a [lastFailure] notes
   /// every failed answer. [httpAdapter] replaces the network, for tests.
   factory create({

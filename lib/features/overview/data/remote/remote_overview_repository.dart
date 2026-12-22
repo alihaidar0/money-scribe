@@ -26,9 +26,9 @@ class RemoteOverviewRepository implements OverviewRepository {
     Stream<void> changes = const Stream<void>.empty(),
   }) : _saved = changes;
 
-  /// The calls over [dio], which carries the token of the session and renews
-  /// it. [defaultCurrency] is the one the settings of the account hold, and
-  /// [partsCycle] the pay days of its settings, which cut a month paid twice
+  /// The calls over [dio], which carries the token of the Session$Response and renews
+  /// it. [defaultCurrency] is the one the Settings$Response of the account hold, and
+  /// [partsCycle] the pay days of its Settings$Response, which cut a month paid twice
   /// into parts.
   factory create({
     required Dio dio,
@@ -64,7 +64,9 @@ class RemoteOverviewRepository implements OverviewRepository {
     final wire = await callApi(
       () => _overview.overviewMonth(
         month: month.param,
-        currency: OverviewWire.currencyToQuery(currency),
+        currency: api.OverviewMonthCurrency.values.firstWhere(
+          (e) => e.value == OverviewWire.currencyToQuery(currency),
+        ),
       ),
       _map,
     );

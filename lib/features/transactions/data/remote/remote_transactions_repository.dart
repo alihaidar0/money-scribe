@@ -31,9 +31,9 @@ class RemoteTransactionsRepository implements TransactionsRepository {
     required this._payCycle,
   });
 
-  /// The transactions calls over [dio], which carries the token of the session
+  /// The transactions calls over [dio], which carries the token of the Session$Response
   /// and renews it. [payCycle] says how the salary is paid and on which days,
-  /// which the settings of the account hold. The keys of the adds that wait
+  /// which the Settings$Response of the account hold. The keys of the adds that wait
   /// for an answer live in [keys].
   factory create({
     required Dio dio,
@@ -41,7 +41,7 @@ class RemoteTransactionsRepository implements TransactionsRepository {
     IdempotencyKeys? keys,
   }) {
     return RemoteTransactionsRepository(
-      transactions: api.TransactionResponsesClient(dio),
+      transactions: api.TransactionsClient(dio),
       reports: api.ReportsClient(dio),
       keys: keys ?? IdempotencyKeys(),
       baseUrl: dio.options.baseUrl,
@@ -49,7 +49,7 @@ class RemoteTransactionsRepository implements TransactionsRepository {
     );
   }
 
-  final api.TransactionResponsesClient _transactions;
+  final api.TransactionsClient _transactions;
   final api.ReportsClient _reports;
   final IdempotencyKeys _keys;
   final String _baseUrl;
@@ -71,8 +71,12 @@ class RemoteTransactionsRepository implements TransactionsRepository {
         accountId: _ids(filter.accountIds),
         categoryId: _ids(filter.categoryIds),
         cursor: cursor,
-        dateFrom: filter.from,
-        dateTo: filter.to,
+        dateFrom: filter.from == null
+            ? null
+            : TransactionsWire.dayToWire(filter.from!),
+        dateTo: filter.to == null
+            ? null
+            : TransactionsWire.dayToWire(filter.to!),
         limit: pageSize,
         search: filter.searchTerm,
       ),
@@ -97,8 +101,12 @@ class RemoteTransactionsRepository implements TransactionsRepository {
         accountId: _ids(filter.accountIds),
         categoryId: _ids(filter.categoryIds),
         cursor: cursor,
-        dateFrom: filter.from,
-        dateTo: filter.to,
+        dateFrom: filter.from == null
+            ? null
+            : TransactionsWire.dayToWire(filter.from!),
+        dateTo: filter.to == null
+            ? null
+            : TransactionsWire.dayToWire(filter.to!),
         limit: pageSize,
       ),
       _map,
@@ -137,15 +145,15 @@ class RemoteTransactionsRepository implements TransactionsRepository {
         action,
         (key) => _transactions.transactionCreate(
           idempotencyKey: WriteSafetyHeaders.idempotencyKey(key),
-          body: api.TransactionResponseCreateRequest(
+          body: api.TransactionCreateRequest(
             kind: TransactionsWire.transactionKindToWire(draft.kind),
-            amount: draft.amount.toDecimalString(),
+            amount: api.Amount(draft.amount.toDecimalString()),
             currency: TransactionsWire.currencyToWire(draft.amount.currency),
-            date: draft.date,
+            date: TransactionsWire.dayToWire(draft.date),
             categoryId: draft.categoryId,
             accountId: draft.accountId,
             note: note,
-            partValue: part,
+            part: part,
             partMonth: partMonth,
           ),
         ),
@@ -171,12 +179,12 @@ class RemoteTransactionsRepository implements TransactionsRepository {
         ifMatch: WriteSafetyHeaders.ifMatch(version),
         body: api.PatchedTransactionUpdateRequest(
           kind: TransactionsWire.transactionKindToWire(draft.kind),
-          amount: draft.amount.toDecimalString(),
-          date: draft.date,
+          amount: api.Amount(draft.amount.toDecimalString()),
+          date: TransactionsWire.dayToWire(draft.date),
           categoryId: draft.categoryId,
           accountId: draft.accountId,
           note: ApiText.clean(draft.note),
-          partValue: part,
+          part: part,
           partMonth: partMonth,
         ),
       ),

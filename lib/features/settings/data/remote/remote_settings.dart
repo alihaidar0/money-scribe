@@ -24,7 +24,7 @@ class RemoteSettings implements AccountLocaleRepository {
   });
 
   /// The settings of the account, sent over [dio], which carries the token of
-  /// the session and renews it.
+  /// the Session$Response and renews it.
   factory create({
     required Dio dio,
     required TimeZoneSource timeZone,
@@ -48,11 +48,12 @@ class RemoteSettings implements AccountLocaleRepository {
   final bool Function() _isSignedIn;
 
   /// Every setting, as the server holds it.
-  Future<SettingsResponse> read() => callApi(_client.settingsRead, _mapFailure);
+  Future<Settings$Response> read() =>
+      callApi(_client.settingsRead, _mapFailure);
 
   /// Changes the settings that are not `null` and returns all of them. The
   /// language and the time zone of the app go with every edit.
-  Future<SettingsResponse> update({
+  Future<Settings$Response> update({
     CurrencyEnum? defaultCurrency,
     PaymentModeEnum? paymentMode,
     int? firstPayDay,
@@ -93,8 +94,8 @@ class RemoteSettings implements AccountLocaleRepository {
     await _send(current, zone);
   }
 
-  Future<SettingsResponse> _send(
-    SettingsResponse current,
+  Future<Settings$Response> _send(
+    Settings$Response current,
     String? zone, {
     CurrencyEnum? defaultCurrency,
     PaymentModeEnum? paymentMode,

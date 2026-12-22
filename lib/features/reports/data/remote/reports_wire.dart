@@ -16,15 +16,12 @@ import 'package:money_scribe/features/reports/domain/period_report.dart';
 /// not fit its currency) breaks the contract, so it is a `ServerException`.
 abstract final class ReportsWire {
   static Currency currency(api.CurrencyEnum wire) {
-    return Currency.tryFromCode(wire.json ?? '') ??
-        (throw const ServerException());
+    return Currency.tryFromCode(wire.value) ?? (throw const ServerException());
   }
 
   /// The currency as the query of a call takes it.
-  static api.Currency currencyToQuery(Currency currency) {
-    final wire = api.Currency.fromJson(currency.code);
-    if (wire == api.Currency.$unknown) throw const ServerException();
-    return wire;
+  static String currencyToQuery(Currency currency) {
+    return currency.code;
   }
 
   static Money amount(String wire, Currency currency) {
@@ -38,38 +35,33 @@ abstract final class ReportsWire {
     return CategoryIcon.other;
   }
 
-  static CategorySpend category(api.CategoryResponseSpend wire, Currency currency) {
+  static CategorySpend category(
+    api.CategorySpend$Response wire,
+    Currency currency,
+  ) {
     return CategorySpend(
       categoryId: wire.categoryId,
       key: wire.categoryKey,
       name: wire.name,
       icon: icon(wire.icon),
-      amount: amount(wire.amount, currency),
+      amount: amount(wire.amount.value, currency),
     );
   }
 
-  /// One period of the report: the income and the spending are the
-  /// Overview's, so the reports agree with it (income is the pay, the
-  /// recurring income and the income transactions; spending is the fixed
-  /// costs and the purchases). What the spending went on is the month
-  /// report's categories, with one more slice for the fixed costs, so the
-  /// slices add up to the spending. The categories come biggest first, and the
-  /// fixed costs keep their place by size.
-  static PeriodReport period({
-    required api.OverviewBlock overview,
-    required List<api.CategoryResponseSpend> categories,
+  /// One period of the report from total block.
+  static PeriodReport periodFromTotal({
+    required api.OverviewTotal$Response total,
+    required List<api.CategorySpend$Response> categories,
     required Currency currency,
   }) {
     Money money(String text) => amount(text, currency);
-    final fixedCosts = money(overview.fixedCosts);
+    final fixedCosts = money(total.fixedCosts.value);
     final slices = [
       for (final category in categories)
-        if (money(category.amount).isPositive)
+        if (money(category.amount.value).isPositive)
           ReportsWire.category(category, currency),
       if (fixedCosts.isPositive) CategorySpend.fixedCosts(fixedCosts),
     ];
-    // Stable: equal amounts keep the order the server gave, the fixed costs
-    // last.
     final indexed = [for (var i = 0; i < slices.length; i++) (i, slices[i])]
       ..sort((a, b) {
         final byAmount = b.$2.amount.compareTo(a.$2.amount);
@@ -77,58 +69,111 @@ abstract final class ReportsWire {
       });
     return PeriodReport(
       income:
-          money(overview.salary) +
-          money(overview.recurringIncome) +
-          money(overview.incomeTransactions),
-      spent: fixedCosts + money(overview.purchases),
+          money(total.salary.value) +
+          money(total.recurringIncome.value) +
+          money(total.incomeTransactions.value),
+      spent: fixedCosts + money(total.purchases.value),
+      categories: [for (final entry in indexed) entry.$2],
+    );
+  }
+
+  /// One period of the report from first part block.
+  static PeriodReport periodFromFirstPart({
+    required api.OverviewFirstPart$Response firstPart,
+    required List<api.CategorySpend$Response> categories,
+    required Currency currency,
+  }) {
+    Money money(String text) => amount(text, currency);
+    final fixedCosts = money(firstPart.fixedCosts.value);
+    final slices = [
+      for (final category in categories)
+        if (money(category.amount.value).isPositive)
+          ReportsWire.category(category, currency),
+      if (fixedCosts.isPositive) CategorySpend.fixedCosts(fixedCosts),
+    ];
+    final indexed = [for (var i = 0; i < slices.length; i++) (i, slices[i])]
+      ..sort((a, b) {
+        final byAmount = b.$2.amount.compareTo(a.$2.amount);
+        return byAmount != 0 ? byAmount : a.$1.compareTo(b.$1);
+      });
+    return PeriodReport(
+      income:
+          money(firstPart.salary.value) +
+          money(firstPart.recurringIncome.value) +
+          money(firstPart.incomeTransactions.value),
+      spent: fixedCosts + money(firstPart.purchases.value),
+      categories: [for (final entry in indexed) entry.$2],
+    );
+  }
+
+  /// One period of the report from second part block.
+  static PeriodReport periodFromSecondPart({
+    required api.OverviewSecondPart$Response secondPart,
+    required List<api.CategorySpend$Response> categories,
+    required Currency currency,
+  }) {
+    Money money(String text) => amount(text, currency);
+    final fixedCosts = money(secondPart.fixedCosts.value);
+    final slices = [
+      for (final category in categories)
+        if (money(category.amount.value).isPositive)
+          ReportsWire.category(category, currency),
+      if (fixedCosts.isPositive) CategorySpend.fixedCosts(fixedCosts),
+    ];
+    final indexed = [for (var i = 0; i < slices.length; i++) (i, slices[i])]
+      ..sort((a, b) {
+        final byAmount = b.$2.amount.compareTo(a.$2.amount);
+        return byAmount != 0 ? byAmount : a.$1.compareTo(b.$1);
+      });
+    return PeriodReport(
+      income:
+          money(secondPart.salary.value) +
+          money(secondPart.recurringIncome.value) +
+          money(secondPart.incomeTransactions.value),
+      spent: fixedCosts + money(secondPart.purchases.value),
       categories: [for (final entry in indexed) entry.$2],
     );
   }
 
   /// The report of a month, or `null` for a month with nothing in it. A month
-  /// paid in two payments has both parts, in the Overview and in the report;
+  /// paid in two payments has both parts, in the overview and in the report;
   /// one part alone breaks the contract.
   static MonthReport? month({
-    required api.Overview overview,
-    required api.MonthReport report,
+    required api.Overview$Response overviewData,
+    required api.MonthReport$Response report,
     required YearMonth month,
     required PayCycle partsCycle,
   }) {
-    if (!overview.hasData) return null;
-    final currency = ReportsWire.currency(overview.currency);
-    final first = overview.firstPart;
-    final second = overview.secondPart;
+    if (!overviewData.hasData) return null;
+    final currencyWire = api.CurrencyEnum.values.firstWhere(
+      (e) => e.value == overviewData.currency.value,
+      orElse: () => throw const ServerException(),
+    );
+    final currency = ReportsWire.currency(currencyWire);
+    final first = overviewData.firstPart;
+    final second = overviewData.secondPart;
     final firstSlice = report.firstPart;
     final secondSlice = report.secondPart;
-    final hasParts = first != null && second != null;
-    if (hasParts != (firstSlice != null && secondSlice != null) ||
-        (first == null) != (second == null)) {
-      throw const ServerException();
-    }
     return MonthReport(
       month: month,
-      total: period(
-        overview: overview.total,
+      total: periodFromTotal(
+        total: overviewData.total,
         categories: report.categories,
         currency: currency,
       ),
-      firstPart: hasParts
-          ? period(
-              overview: first,
-              categories: firstSlice!.categories,
-              currency: currency,
-            )
-          : null,
-      secondPart: hasParts
-          ? period(
-              overview: second,
-              categories: secondSlice!.categories,
-              currency: currency,
-            )
-          : null,
-      cycle: hasParts ? partsCycle : const PayCycle.onePayment(),
-      hasOtherCurrencies: overview.currencies.any(
-        (other) => other != overview.currency,
+      firstPart: periodFromFirstPart(
+        firstPart: first,
+        categories: firstSlice.categories,
+        currency: currency,
+      ),
+      secondPart: periodFromSecondPart(
+        secondPart: second,
+        categories: secondSlice.categories,
+        currency: currency,
+      ),
+      cycle: partsCycle,
+      hasOtherCurrencies: overviewData.currencies.any(
+        (other) => other.value != overviewData.currency.value,
       ),
     );
   }
@@ -136,40 +181,42 @@ abstract final class ReportsWire {
   /// Where the debts stand in [currency]: its totals and its unsettled debts.
   /// Debts in other currencies are left out, and the report says that some
   /// exist.
-  static DebtsReport debts(api.DebtResponsesReport wire, Currency currency) {
-    DebtReportItem item(api.DebtResponseLine line, DebtStatus status) {
+  static DebtsReport debts(api.DebtsReport$Response wire, Currency currency) {
+    DebtReportItem item(api.DebtLine$Response line, DebtStatus status) {
+      final directionValue = line.direction.value;
       return DebtReportItem(
         id: line.id,
         person: line.person,
-        direction: switch (line.direction) {
-          api.DebtResponseDirectionEnum.lent => DebtDirection.lent,
-          api.DebtResponseDirectionEnum.borrowed => DebtDirection.borrowed,
-          api.DebtResponseDirectionEnum.$unknown => throw const ServerException(),
+        direction: switch (directionValue) {
+          'lent' => DebtDirection.lent,
+          'borrowed' => DebtDirection.borrowed,
+          _ => throw const ServerException(),
         },
-        remaining: amount(line.remaining, currency),
+        remaining: amount(line.remaining.value, currency),
         status: status,
-        dueDate: line.dueDate == null
-            ? null
-            : DateTime(
-                line.dueDate!.year,
-                line.dueDate!.month,
-                line.dueDate!.day,
-              ),
+        dueDate: line.dueDate == null ? null : DateTime.parse(line.dueDate!),
       );
     }
 
     final own = [
       for (final block in wire.byCurrency)
-        if (ReportsWire.currency(block.currency) == currency) block,
+        if (ReportsWire.currency(
+              api.CurrencyEnum.values.firstWhere(
+                (e) => e.value == block.currency.value,
+                orElse: () => throw const ServerException(),
+              ),
+            ) ==
+            currency)
+          block,
     ];
     final block = own.firstOrNull;
     return DebtsReport(
       owedToYou: block == null
           ? Money.zero(currency)
-          : amount(block.owedToYou, currency),
+          : amount(block.owedToYou.value, currency),
       youOwe: block == null
           ? Money.zero(currency)
-          : amount(block.youOwe, currency),
+          : amount(block.youOwe.value, currency),
       overdue: [
         if (block != null)
           for (final line in block.overdue) item(line, DebtStatus.overdue),

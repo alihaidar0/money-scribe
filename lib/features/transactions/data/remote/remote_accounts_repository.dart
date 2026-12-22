@@ -21,11 +21,11 @@ import 'package:money_scribe/features/transactions/domain/accounts_repository.da
 class RemoteAccountsRepository implements AccountsRepository {
   new({required this._client, required this._keys, required this._baseUrl});
 
-  /// The accounts calls over [dio], which carries the token of the session and
+  /// The accounts calls over [dio], which carries the token of the Session$Response and
   /// renews it. The keys of the adds that wait for an answer live in [keys].
   factory create({required Dio dio, IdempotencyKeys? keys}) {
     return RemoteAccountsRepository(
-      client: api.AccountResponsesClient(dio),
+      client: api.AccountsClient(dio),
       keys: keys ?? IdempotencyKeys(),
       baseUrl: dio.options.baseUrl,
     );
@@ -34,7 +34,7 @@ class RemoteAccountsRepository implements AccountsRepository {
   /// Most accounts a page holds: a person has at most 20, so one call.
   static const _pageSize = 100;
 
-  final api.AccountResponsesClient _client;
+  final api.AccountsClient _client;
   final IdempotencyKeys _keys;
   final String _baseUrl;
   final _changes = StreamController<void>.broadcast();
@@ -46,7 +46,7 @@ class RemoteAccountsRepository implements AccountsRepository {
 
   @override
   Future<List<Account>> accounts() async {
-    final wire = await readAllPages<api.AccountResponse>((next) async {
+    final wire = await readAllPages<api.Account$Response>((next) async {
       final page = await callApi(
         () => _client.accountList(
           cursor: cursorOfNextPage(next, baseUrl: _baseUrl),
@@ -69,7 +69,7 @@ class RemoteAccountsRepository implements AccountsRepository {
         action,
         (key) => _client.accountCreate(
           idempotencyKey: WriteSafetyHeaders.idempotencyKey(key),
-          body: api.AccountResponseInputRequest(
+          body: api.AccountInputRequest(
             name: name,
             kind: TransactionsWire.accountKindToWire(draft.kind),
           ),

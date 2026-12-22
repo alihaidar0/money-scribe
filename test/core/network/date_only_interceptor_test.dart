@@ -45,7 +45,7 @@ void main() {
       },
     );
 
-    expect(server.requests.single.data, {
+    expect(requestData(server.requests.single), {
       'date': '2026-10-24',
       'note': 'Weekly shop',
       'nested': {
@@ -64,7 +64,7 @@ void main() {
       },
     );
 
-    expect(server.requests.single.data, {
+    expect(requestData(server.requests.single), {
       'at': '2026-10-24T08:30:00.000Z',
       'midnightInText': 'on 2026-10-24T00:00:00.000 sharp',
       'name': '2026-10-24',
