@@ -11,8 +11,9 @@ part of 'accounts_client.dart';
 // ignore_for_file: type=lint
 // ignore_for_file: unnecessary_brace_in_string_interps,no_leading_underscores_for_local_identifiers,unused_element,unnecessary_string_interpolations,unused_element_parameter,avoid_unused_constructor_parameters,unreachable_from_main,avoid_redundant_argument_values
 
-class _AccountsClient implements AccountsClient {
-  _AccountsClient(this._dio, {this.baseUrl, this.errorLogger});
+class _AccountsClient extends AccountsClient {
+  _AccountsClient._(this._dio, Dio _transport, {this.baseUrl, this.errorLogger})
+    : super._(_transport);
 
   final Dio _dio;
 
@@ -21,29 +22,49 @@ class _AccountsClient implements AccountsClient {
   final ParseErrorLogger? errorLogger;
 
   @override
-  Future<PaginatedAccountList> accountList({String? cursor, int? limit}) async {
+  Future<PaginatedAccountList$Response> accountList({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearerAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearerAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    String? cursor,
+    int? limit,
+  }) async {
     final _extra = <String, dynamic>{};
+    _extra.addAll(extra);
     final queryParameters = <String, dynamic>{
       r'cursor': cursor,
       r'limit': limit,
     };
     queryParameters.removeWhere((k, v) => v == null);
-    final _headers = <String, dynamic>{};
+    final _headers = <String, dynamic>{r'Accept': 'application/json'};
+    _headers.removeWhere((k, v) => v == null);
     const Map<String, dynamic>? _data = null;
-    final _options = _setStreamType<PaginatedAccountList>(
+    final _options = _setStreamType<PaginatedAccountList$Response>(
       Options(method: 'GET', headers: _headers, extra: _extra)
           .compose(
             _dio.options,
             '/api/v1/accounts/',
             queryParameters: queryParameters,
             data: _data,
+            cancelToken: cancelToken,
           )
           .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
     );
     final _result = await _dio.fetch<Map<String, Object?>>(_options);
-    late PaginatedAccountList _value;
+    late PaginatedAccountList$Response _value;
     try {
-      _value = PaginatedAccountList.fromJson(_result.data!);
+      _value = PaginatedAccountList$Response.fromJson(_result.data!);
     } on Object catch (e, s) {
       errorLogger?.logError(e, s, _options, response: _result);
       rethrow;
@@ -52,30 +73,56 @@ class _AccountsClient implements AccountsClient {
   }
 
   @override
-  Future<Account> accountCreate({
+  Future<Account$Response> accountCreate({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearerAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearerAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
     required String idempotencyKey,
     required AccountInputRequest body,
   }) async {
     final _extra = <String, dynamic>{};
+    _extra.addAll(extra);
     final queryParameters = <String, dynamic>{};
-    final _headers = <String, dynamic>{r'Idempotency-Key': idempotencyKey};
+    queryParameters.removeWhere((k, v) => v == null);
+    final _headers = <String, dynamic>{
+      r'Accept': 'application/json',
+      r'Content-Type': 'application/json',
+      r'Idempotency-Key': idempotencyKey,
+    };
     _headers.removeWhere((k, v) => v == null);
     final _data = <String, dynamic>{};
     _data.addAll(body.toJson());
-    final _options = _setStreamType<Account>(
-      Options(method: 'POST', headers: _headers, extra: _extra)
+    final _options = _setStreamType<Account$Response>(
+      Options(
+            method: 'POST',
+            headers: _headers,
+            extra: _extra,
+            contentType: 'application/json',
+          )
           .compose(
             _dio.options,
             '/api/v1/accounts/',
             queryParameters: queryParameters,
             data: _data,
+            cancelToken: cancelToken,
           )
           .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
     );
     final _result = await _dio.fetch<Map<String, Object?>>(_options);
-    late Account _value;
+    late Account$Response _value;
     try {
-      _value = Account.fromJson(_result.data!);
+      _value = Account$Response.fromJson(_result.data!);
     } on Object catch (e, s) {
       errorLogger?.logError(e, s, _options, response: _result);
       rethrow;
@@ -84,25 +131,45 @@ class _AccountsClient implements AccountsClient {
   }
 
   @override
-  Future<Account> accountRead({required String id}) async {
+  Future<Account$Response> accountRead({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearerAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearerAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+  }) async {
     final _extra = <String, dynamic>{};
+    _extra.addAll(extra);
     final queryParameters = <String, dynamic>{};
-    final _headers = <String, dynamic>{};
+    queryParameters.removeWhere((k, v) => v == null);
+    final _headers = <String, dynamic>{r'Accept': 'application/json'};
+    _headers.removeWhere((k, v) => v == null);
     const Map<String, dynamic>? _data = null;
-    final _options = _setStreamType<Account>(
+    final _options = _setStreamType<Account$Response>(
       Options(method: 'GET', headers: _headers, extra: _extra)
           .compose(
             _dio.options,
             '/api/v1/accounts/${id}/',
             queryParameters: queryParameters,
             data: _data,
+            cancelToken: cancelToken,
           )
           .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
     );
     final _result = await _dio.fetch<Map<String, Object?>>(_options);
-    late Account _value;
+    late Account$Response _value;
     try {
-      _value = Account.fromJson(_result.data!);
+      _value = Account$Response.fromJson(_result.data!);
     } on Object catch (e, s) {
       errorLogger?.logError(e, s, _options, response: _result);
       rethrow;
@@ -111,45 +178,32 @@ class _AccountsClient implements AccountsClient {
   }
 
   @override
-  Future<Account> accountUpdate({
-    required String id,
+  Future<void> accountDelete({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearerAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearerAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "bearerFormat": "JWT",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
     String? ifMatch,
-    PatchedAccountInputRequest? body,
+    required String id,
   }) async {
     final _extra = <String, dynamic>{};
+    _extra.addAll(extra);
     final queryParameters = <String, dynamic>{};
     queryParameters.removeWhere((k, v) => v == null);
-    final _headers = <String, dynamic>{r'If-Match': ifMatch};
-    _headers.removeWhere((k, v) => v == null);
-    final _data = <String, dynamic>{};
-    _data.addAll(body?.toJson() ?? <String, dynamic>{});
-    final _options = _setStreamType<Account>(
-      Options(method: 'PATCH', headers: _headers, extra: _extra)
-          .compose(
-            _dio.options,
-            '/api/v1/accounts/${id}/',
-            queryParameters: queryParameters,
-            data: _data,
-          )
-          .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
-    );
-    final _result = await _dio.fetch<Map<String, Object?>>(_options);
-    late Account _value;
-    try {
-      _value = Account.fromJson(_result.data!);
-    } on Object catch (e, s) {
-      errorLogger?.logError(e, s, _options, response: _result);
-      rethrow;
-    }
-    return _value;
-  }
-
-  @override
-  Future<void> accountDelete({required String id, String? ifMatch}) async {
-    final _extra = <String, dynamic>{};
-    final queryParameters = <String, dynamic>{};
-    queryParameters.removeWhere((k, v) => v == null);
-    final _headers = <String, dynamic>{r'If-Match': ifMatch};
+    final _headers = <String, dynamic>{
+      r'Accept': 'application/json',
+      r'If-Match': ifMatch,
+    };
     _headers.removeWhere((k, v) => v == null);
     const Map<String, dynamic>? _data = null;
     final _options = _setStreamType<void>(
@@ -159,6 +213,7 @@ class _AccountsClient implements AccountsClient {
             '/api/v1/accounts/${id}/',
             queryParameters: queryParameters,
             data: _data,
+            cancelToken: cancelToken,
           )
           .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
     );
