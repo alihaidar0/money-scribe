@@ -46,8 +46,8 @@ class RemoteDebtsRepository implements DebtsRepository {
       (interceptor) => interceptor is OmitNullsInterceptor,
     );
     return RemoteDebtsRepository(
-      debts: api.DebtsClient(dio),
-      clearing: api.DebtsClient(clearing),
+      debts: api.DebtResponsesClient(dio),
+      clearing: api.DebtResponsesClient(clearing),
       keys: keys ?? IdempotencyKeys(),
       baseUrl: dio.options.baseUrl,
       defaultCurrency: defaultCurrency,
@@ -58,8 +58,8 @@ class RemoteDebtsRepository implements DebtsRepository {
   static const _pageSize = 100;
   static const _maxPages = 5;
 
-  final api.DebtsClient _debts;
-  final api.DebtsClient _clearing;
+  final api.DebtResponsesClient _debts;
+  final api.DebtResponsesClient _clearing;
   final IdempotencyKeys _keys;
   final String _baseUrl;
   final Future<Currency> Function() _defaultCurrency;
@@ -111,7 +111,7 @@ class RemoteDebtsRepository implements DebtsRepository {
         action,
         (key) => _debts.debtCreate(
           idempotencyKey: WriteSafetyHeaders.idempotencyKey(key),
-          body: api.DebtCreateRequest(
+          body: api.DebtResponseCreateRequest(
             direction: DebtsWire.directionToWire(draft.direction),
             person: person,
             amount: draft.amount.toDecimalString(),
@@ -179,7 +179,7 @@ class RemoteDebtsRepository implements DebtsRepository {
         (key) => _debts.debtRepaymentCreate(
           idempotencyKey: WriteSafetyHeaders.idempotencyKey(key),
           id: debtId,
-          body: api.RepaymentInputRequest(
+          body: api.RepaymentResponseInputRequest(
             amount: draft.amount.toDecimalString(),
             date: draft.date,
           ),

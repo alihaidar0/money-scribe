@@ -22,7 +22,7 @@ class RemoteSessionsRepository implements SessionsRepository {
   /// it.
   factory create({required Dio dio}) {
     return RemoteSessionsRepository(
-      sessions: api.SessionsClient(dio),
+      sessions: api.SessionResponsesClient(dio),
       baseUrl: dio.options.baseUrl,
     );
   }
@@ -30,7 +30,7 @@ class RemoteSessionsRepository implements SessionsRepository {
   /// How many ended sessions and activity entries a page holds.
   static const _pageSize = 50;
 
-  final api.SessionsClient _sessions;
+  final api.SessionResponsesClient _sessions;
   final String _baseUrl;
 
   /// The server does not push changes, and the screens load again when the

@@ -48,7 +48,7 @@ class RemoteCategoriesRepository implements CategoriesRepository {
 
   @override
   Future<List<TransactionCategory>> categories() async {
-    final wire = await readAllPages<api.Category>((next) async {
+    final wire = await readAllPages<api.CategoryResponse>((next) async {
       final page = await callApi(
         () => _client.categoryList(
           cursor: cursorOfNextPage(next, baseUrl: _baseUrl),
@@ -71,7 +71,7 @@ class RemoteCategoriesRepository implements CategoriesRepository {
         action,
         (key) => _client.categoryCreate(
           idempotencyKey: WriteSafetyHeaders.idempotencyKey(key),
-          body: api.CategoryInputRequest(
+          body: api.CategoryResponseInputRequest(
             name: name,
             icon: TransactionsWire.iconToWire(draft.icon),
           ),

@@ -48,7 +48,7 @@ abstract final class SalaryWire {
     };
   }
 
-  static SalaryMonth month(api.SalaryMonth wire) {
+  static SalaryMonth month(api.SalaryMonthResponse wire) {
     final month = YearMonth.tryParse(wire.month);
     if (month == null) throw const ServerException();
     final currency = SalaryWire.currency(wire.currency);
@@ -76,7 +76,7 @@ abstract final class SalaryWire {
   /// the month's [mode] has and add up to the total after tax; otherwise the
   /// answer breaks the contract.
   static SalaryFigures figures(
-    api.SalaryMonth wire,
+    api.SalaryMonthResponse wire,
     Currency currency,
     PaymentMode mode,
   ) {
@@ -123,9 +123,9 @@ abstract final class SalaryWire {
 
   /// The inputs of a month to save. The days of the first half go only with
   /// two payments; the server refuses them otherwise.
-  static api.SalaryMonthInputRequest monthInput(SalaryMonth month) {
+  static api.SalaryMonthResponseInputRequest monthInput(SalaryMonth month) {
     final inputs = month.inputs;
-    return api.SalaryMonthInputRequest(
+    return api.SalaryMonthResponseInputRequest(
       currency: currencyToWire(inputs.baseSalary.currency),
       baseSalary: inputs.baseSalary.toDecimalString(),
       foodPerDay: inputs.foodPerDay.toDecimalString(),
@@ -142,7 +142,7 @@ abstract final class SalaryWire {
     );
   }
 
-  static SalaryDefaults defaults(api.Defaults wire) {
+  static SalaryDefaults defaults(api.DefaultsResponse wire) {
     final currency = SalaryWire.currency(wire.currency);
     final baseSalary = wire.baseSalary;
     final foodPerDay = wire.foodPerDay;
@@ -158,7 +158,7 @@ abstract final class SalaryWire {
     );
   }
 
-  static FixedItem fixedItem(api.FixedItem wire) {
+  static FixedItem fixedItem(api.FixedItemResponse wire) {
     final currency = SalaryWire.currency(wire.currency);
     return FixedItem(
       id: wire.id,

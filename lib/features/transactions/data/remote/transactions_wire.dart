@@ -18,7 +18,7 @@ import 'package:money_scribe/features/transactions/domain/transactions_page.dart
 /// unknown currency, an amount that does not fit its currency, an unknown kind
 /// of transaction) breaks the contract, so it is a `ServerException`.
 abstract final class TransactionsWire {
-  static Account account(api.Account wire) {
+  static Account account(api.AccountResponse wire) {
     return Account(
       id: wire.id,
       name: wire.name,
@@ -27,24 +27,24 @@ abstract final class TransactionsWire {
     );
   }
 
-  static AccountKind accountKind(api.AccountKindEnum wire) {
+  static AccountKind accountKind(api.AccountResponseKindEnum wire) {
     return switch (wire) {
-      api.AccountKindEnum.card => AccountKind.card,
-      api.AccountKindEnum.cash => AccountKind.cash,
-      api.AccountKindEnum.other ||
-      api.AccountKindEnum.$unknown => AccountKind.other,
+      api.AccountResponseKindEnum.card => AccountKind.card,
+      api.AccountResponseKindEnum.cash => AccountKind.cash,
+      api.AccountResponseKindEnum.other ||
+      api.AccountResponseKindEnum.$unknown => AccountKind.other,
     };
   }
 
-  static api.AccountKindEnum accountKindToWire(AccountKind kind) {
+  static api.AccountResponseKindEnum accountKindToWire(AccountKind kind) {
     return switch (kind) {
-      AccountKind.card => api.AccountKindEnum.card,
-      AccountKind.cash => api.AccountKindEnum.cash,
-      AccountKind.other => api.AccountKindEnum.other,
+      AccountKind.card => api.AccountResponseKindEnum.card,
+      AccountKind.cash => api.AccountResponseKindEnum.cash,
+      AccountKind.other => api.AccountResponseKindEnum.other,
     };
   }
 
-  static TransactionCategory category(api.Category wire) {
+  static TransactionCategory category(api.CategoryResponse wire) {
     return TransactionCategory(
       id: wire.id,
       name: wire.name,
@@ -56,12 +56,12 @@ abstract final class TransactionsWire {
     );
   }
 
-  static CategoryKind categoryKind(api.CategoryKindEnum wire) {
+  static CategoryKind categoryKind(api.CategoryResponseKindEnum wire) {
     return switch (wire) {
-      api.CategoryKindEnum.expense => CategoryKind.expense,
-      api.CategoryKindEnum.income => CategoryKind.income,
-      api.CategoryKindEnum.both ||
-      api.CategoryKindEnum.$unknown => CategoryKind.both,
+      api.CategoryResponseKindEnum.expense => CategoryKind.expense,
+      api.CategoryResponseKindEnum.income => CategoryKind.income,
+      api.CategoryResponseKindEnum.both ||
+      api.CategoryResponseKindEnum.$unknown => CategoryKind.both,
     };
   }
 
@@ -119,7 +119,7 @@ abstract final class TransactionsWire {
   static DateTime day(DateTime date) =>
       DateTime(date.year, date.month, date.day);
 
-  static Transaction transaction(api.Transaction wire) {
+  static Transaction transaction(api.TransactionResponse wire) {
     final currency = TransactionsWire.currency(wire.currency);
     return Transaction(
       id: wire.id,
@@ -166,7 +166,7 @@ abstract final class TransactionsWire {
     );
   }
 
-  static DayTotal dayTotal(api.DayTotal wire) {
+  static DayTotal dayTotal(api.DayTotalResponse wire) {
     return DayTotal(
       date: day(wire.date),
       totals: [

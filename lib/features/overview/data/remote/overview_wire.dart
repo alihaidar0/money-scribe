@@ -74,15 +74,15 @@ abstract final class OverviewWire {
 
   /// The debts that can be repaid, those past their due day first, as the
   /// debts report lists them in every currency.
-  static List<DebtChoice> debtChoices(api.DebtsReport wire) {
-    DebtChoice choice(api.DebtLine line, Currency currency, DebtStatus status) {
+  static List<DebtChoice> debtChoices(api.DebtResponsesReport wire) {
+    DebtChoice choice(api.DebtResponseLine line, Currency currency, DebtStatus status) {
       return DebtChoice(
         id: line.id,
         person: line.person,
         direction: switch (line.direction) {
-          api.DebtDirectionEnum.lent => DebtDirection.lent,
-          api.DebtDirectionEnum.borrowed => DebtDirection.borrowed,
-          api.DebtDirectionEnum.$unknown => throw const ServerException(),
+          api.DebtResponseDirectionEnum.lent => DebtDirection.lent,
+          api.DebtResponseDirectionEnum.borrowed => DebtDirection.borrowed,
+          api.DebtResponseDirectionEnum.$unknown => throw const ServerException(),
         },
         remaining: amount(line.remaining, currency),
         status: status,

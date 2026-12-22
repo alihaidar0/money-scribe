@@ -22,29 +22,29 @@ abstract final class DebtsWire {
     return wire;
   }
 
-  static DebtDirection direction(api.DebtDirectionEnum wire) {
+  static DebtDirection direction(api.DebtResponseDirectionEnum wire) {
     return switch (wire) {
-      api.DebtDirectionEnum.lent => DebtDirection.lent,
-      api.DebtDirectionEnum.borrowed => DebtDirection.borrowed,
-      api.DebtDirectionEnum.$unknown => throw const ServerException(),
+      api.DebtResponseDirectionEnum.lent => DebtDirection.lent,
+      api.DebtResponseDirectionEnum.borrowed => DebtDirection.borrowed,
+      api.DebtResponseDirectionEnum.$unknown => throw const ServerException(),
     };
   }
 
-  static api.DebtDirectionEnum directionToWire(DebtDirection direction) {
+  static api.DebtResponseDirectionEnum directionToWire(DebtDirection direction) {
     return switch (direction) {
-      DebtDirection.lent => api.DebtDirectionEnum.lent,
-      DebtDirection.borrowed => api.DebtDirectionEnum.borrowed,
+      DebtDirection.lent => api.DebtResponseDirectionEnum.lent,
+      DebtDirection.borrowed => api.DebtResponseDirectionEnum.borrowed,
     };
   }
 
   /// The status the server worked out, or `null` for one the app does not
   /// know.
-  static DebtStatus? status(api.DebtStatusEnum wire) {
+  static DebtStatus? status(api.DebtResponseStatusEnum wire) {
     return switch (wire) {
-      api.DebtStatusEnum.open => DebtStatus.open,
-      api.DebtStatusEnum.overdue => DebtStatus.overdue,
-      api.DebtStatusEnum.settled => DebtStatus.settled,
-      api.DebtStatusEnum.$unknown => null,
+      api.DebtResponseStatusEnum.open => DebtStatus.open,
+      api.DebtResponseStatusEnum.overdue => DebtStatus.overdue,
+      api.DebtResponseStatusEnum.settled => DebtStatus.settled,
+      api.DebtResponseStatusEnum.$unknown => null,
     };
   }
 
@@ -56,7 +56,7 @@ abstract final class DebtsWire {
     return Money.tryParse(wire, currency) ?? (throw const ServerException());
   }
 
-  static Repayment repayment(api.Repayment wire, Currency currency) {
+  static Repayment repayment(api.RepaymentResponse wire, Currency currency) {
     return Repayment(
       id: wire.id,
       amount: amount(wire.amount, currency),
@@ -65,7 +65,7 @@ abstract final class DebtsWire {
     );
   }
 
-  static Debt debt(api.Debt wire) {
+  static Debt debt(api.DebtResponse wire) {
     final currency = DebtsWire.currency(wire.currency);
     return Debt(
       id: wire.id,

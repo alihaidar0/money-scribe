@@ -38,7 +38,7 @@ abstract final class ReportsWire {
     return CategoryIcon.other;
   }
 
-  static CategorySpend category(api.CategorySpend wire, Currency currency) {
+  static CategorySpend category(api.CategoryResponseSpend wire, Currency currency) {
     return CategorySpend(
       categoryId: wire.categoryId,
       key: wire.categoryKey,
@@ -57,7 +57,7 @@ abstract final class ReportsWire {
   /// fixed costs keep their place by size.
   static PeriodReport period({
     required api.OverviewBlock overview,
-    required List<api.CategorySpend> categories,
+    required List<api.CategoryResponseSpend> categories,
     required Currency currency,
   }) {
     Money money(String text) => amount(text, currency);
@@ -136,15 +136,15 @@ abstract final class ReportsWire {
   /// Where the debts stand in [currency]: its totals and its unsettled debts.
   /// Debts in other currencies are left out, and the report says that some
   /// exist.
-  static DebtsReport debts(api.DebtsReport wire, Currency currency) {
-    DebtReportItem item(api.DebtLine line, DebtStatus status) {
+  static DebtsReport debts(api.DebtResponsesReport wire, Currency currency) {
+    DebtReportItem item(api.DebtResponseLine line, DebtStatus status) {
       return DebtReportItem(
         id: line.id,
         person: line.person,
         direction: switch (line.direction) {
-          api.DebtDirectionEnum.lent => DebtDirection.lent,
-          api.DebtDirectionEnum.borrowed => DebtDirection.borrowed,
-          api.DebtDirectionEnum.$unknown => throw const ServerException(),
+          api.DebtResponseDirectionEnum.lent => DebtDirection.lent,
+          api.DebtResponseDirectionEnum.borrowed => DebtDirection.borrowed,
+          api.DebtResponseDirectionEnum.$unknown => throw const ServerException(),
         },
         remaining: amount(line.remaining, currency),
         status: status,

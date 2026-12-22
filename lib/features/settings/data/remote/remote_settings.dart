@@ -48,11 +48,11 @@ class RemoteSettings implements AccountLocaleRepository {
   final bool Function() _isSignedIn;
 
   /// Every setting, as the server holds it.
-  Future<Settings> read() => callApi(_client.settingsRead, _mapFailure);
+  Future<SettingsResponse> read() => callApi(_client.settingsRead, _mapFailure);
 
   /// Changes the settings that are not `null` and returns all of them. The
   /// language and the time zone of the app go with every edit.
-  Future<Settings> update({
+  Future<SettingsResponse> update({
     CurrencyEnum? defaultCurrency,
     PaymentModeEnum? paymentMode,
     int? firstPayDay,
@@ -93,8 +93,8 @@ class RemoteSettings implements AccountLocaleRepository {
     await _send(current, zone);
   }
 
-  Future<Settings> _send(
-    Settings current,
+  Future<SettingsResponse> _send(
+    SettingsResponse current,
     String? zone, {
     CurrencyEnum? defaultCurrency,
     PaymentModeEnum? paymentMode,

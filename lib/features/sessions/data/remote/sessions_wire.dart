@@ -42,7 +42,7 @@ abstract final class SessionsWire {
     };
   }
 
-  static DeviceSession session(api.Session wire) {
+  static DeviceSession session(api.SessionResponse wire) {
     return DeviceSession(
       id: wire.id,
       deviceId: wire.deviceId,
@@ -61,32 +61,32 @@ abstract final class SessionsWire {
     );
   }
 
-  static SecurityEventType eventType(api.SecurityEventTypeEnum wire) {
+  static SecurityEventType eventType(api.SecurityEventResponseTypeEnum wire) {
     return switch (wire) {
-      api.SecurityEventTypeEnum.signedIn => SecurityEventType.signedIn,
-      api.SecurityEventTypeEnum.signedOut => SecurityEventType.signedOut,
-      api.SecurityEventTypeEnum.sessionRevoked =>
+      api.SecurityEventResponseTypeEnum.signedIn => SecurityEventType.signedIn,
+      api.SecurityEventResponseTypeEnum.signedOut => SecurityEventType.signedOut,
+      api.SecurityEventResponseTypeEnum.sessionRevoked =>
         SecurityEventType.sessionRevoked,
-      api.SecurityEventTypeEnum.sessionLimitReached =>
+      api.SecurityEventResponseTypeEnum.sessionLimitReached =>
         SecurityEventType.sessionLimitReached,
-      api.SecurityEventTypeEnum.passwordChanged =>
+      api.SecurityEventResponseTypeEnum.passwordChanged =>
         SecurityEventType.passwordChanged,
-      api.SecurityEventTypeEnum.passwordReset =>
+      api.SecurityEventResponseTypeEnum.passwordReset =>
         SecurityEventType.passwordReset,
-      api.SecurityEventTypeEnum.emailChanged => SecurityEventType.emailChanged,
-      api.SecurityEventTypeEnum.deviceKeyAdded =>
+      api.SecurityEventResponseTypeEnum.emailChanged => SecurityEventType.emailChanged,
+      api.SecurityEventResponseTypeEnum.deviceKeyAdded =>
         SecurityEventType.deviceKeyAdded,
-      api.SecurityEventTypeEnum.deviceKeyRemoved =>
+      api.SecurityEventResponseTypeEnum.deviceKeyRemoved =>
         SecurityEventType.deviceKeyRemoved,
-      api.SecurityEventTypeEnum.tokenReuseDetected =>
+      api.SecurityEventResponseTypeEnum.tokenReuseDetected =>
         SecurityEventType.tokenReuseDetected,
-      api.SecurityEventTypeEnum.dataExported => SecurityEventType.dataExported,
-      api.SecurityEventTypeEnum.dataImported => SecurityEventType.dataImported,
-      api.SecurityEventTypeEnum.$unknown => SecurityEventType.unknown,
+      api.SecurityEventResponseTypeEnum.dataExported => SecurityEventType.dataExported,
+      api.SecurityEventResponseTypeEnum.dataImported => SecurityEventType.dataImported,
+      api.SecurityEventResponseTypeEnum.$unknown => SecurityEventType.unknown,
     };
   }
 
-  static SecurityEvent event(api.SecurityEvent wire) {
+  static SecurityEvent event(api.SecurityEventResponse wire) {
     return SecurityEvent(
       id: wire.id,
       type: eventType(wire.type),

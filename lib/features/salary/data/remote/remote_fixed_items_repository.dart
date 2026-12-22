@@ -67,7 +67,7 @@ class RemoteFixedItemsRepository implements FixedItemsRepository {
         (key) => _client.salaryFixedItemCreate(
           idempotencyKey: WriteSafetyHeaders.idempotencyKey(key),
           month: month.param,
-          body: api.FixedItemInputRequest(
+          body: api.FixedItemResponseInputRequest(
             name: ApiText.clean(draft.name),
             amount: draft.amount.toDecimalString(),
             kind: SalaryWire.kindToWire(draft.kind),

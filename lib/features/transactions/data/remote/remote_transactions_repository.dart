@@ -41,7 +41,7 @@ class RemoteTransactionsRepository implements TransactionsRepository {
     IdempotencyKeys? keys,
   }) {
     return RemoteTransactionsRepository(
-      transactions: api.TransactionsClient(dio),
+      transactions: api.TransactionResponsesClient(dio),
       reports: api.ReportsClient(dio),
       keys: keys ?? IdempotencyKeys(),
       baseUrl: dio.options.baseUrl,
@@ -49,7 +49,7 @@ class RemoteTransactionsRepository implements TransactionsRepository {
     );
   }
 
-  final api.TransactionsClient _transactions;
+  final api.TransactionResponsesClient _transactions;
   final api.ReportsClient _reports;
   final IdempotencyKeys _keys;
   final String _baseUrl;
@@ -137,7 +137,7 @@ class RemoteTransactionsRepository implements TransactionsRepository {
         action,
         (key) => _transactions.transactionCreate(
           idempotencyKey: WriteSafetyHeaders.idempotencyKey(key),
-          body: api.TransactionCreateRequest(
+          body: api.TransactionResponseCreateRequest(
             kind: TransactionsWire.transactionKindToWire(draft.kind),
             amount: draft.amount.toDecimalString(),
             currency: TransactionsWire.currencyToWire(draft.amount.currency),

@@ -51,7 +51,7 @@ class RemoteSalaryRepository implements SalaryRepository {
 
   @override
   Future<List<SalaryMonth>> savedMonths() async {
-    final wire = await readAllPages<api.SalaryMonth>((next) async {
+    final wire = await readAllPages<api.SalaryMonthResponse>((next) async {
       final page = await callApi(
         () => _client.salaryMonthList(
           cursor: cursorOfNextPage(next, baseUrl: _baseUrl),
