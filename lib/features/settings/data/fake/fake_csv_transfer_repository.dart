@@ -3,7 +3,7 @@ import 'package:money_scribe/core/errors/data_exception.dart';
 import 'package:money_scribe/features/settings/domain/csv_transfer.dart';
 import 'package:money_scribe/features/settings/domain/csv_transfer_repository.dart';
 
-/// CSV transfer that only pretends, until the server exists: it makes no
+/// Simulates CSV transfer in demo mode. It creates no
 /// file, "chooses" invented ones one after the other, and "imports" them. It
 /// follows the demo panel's slow, failing and offline answers; a wrong
 /// password follows the sign-in choice "Wrong password", and the lock the

@@ -9,7 +9,7 @@ The code is split by feature, and each feature by layer:
 
 ```text
 lib/
-  main.dart                  # start-up only: observer, preferences, Firebase, runApp
+  main.dart                  # bootstrap, repository selection and dependency wiring
   app/                       # MoneyScribeApp, theme, router, navigation shell, demo panel,
                              # BlocObserver (wires everything)
   core/                      # shared and feature-independent: money, environment, routing
@@ -105,37 +105,25 @@ with **events everywhere**: even a simple feature has event and state classes (n
 
 ## Data
 
-The data lives only on the server. Until the backend exists, repository interfaces have fake
-implementations with invented data; the device keeps only simple settings in
-`shared_preferences`. See [`environments.md`](environments.md) for the build environments.
+Financial records live on the server. The device keeps simple preferences in
+`shared_preferences` and session and lock material in secure storage. See
+[`environments.md`](environments.md) for the build environments.
 
-### Fake data now, the server later
+### Remote and demo repositories
 
-- A feature's `domain/` holds the repository **interface**; Blocs and screens know nothing else.
-- `data/fake/` holds the in-memory implementation and its seed (invented figures only). It
-  simulates a short delay and can be told to be empty, slow, failing or offline, so every
-  loading, empty, error and no-connection state can be tried without a server.
-- `main` chooses the implementations. The remote implementations use the client generated from the
-  backend's contract ([`backend-api.md`](backend-api.md)). To connect the server, add `data/remote/` next to
-  `data/fake/`, switch the feature in `main`, and delete its `data/fake/` folder. Nothing in
-  `bloc/` or `presentation/` changes.
-- `core/demo/` holds `DemoController`, the plain-Dart switchboard the fake data sources read on every
-  request: the scenario (normal, loading, empty, error, no connection), what the next sign-in,
-  registration, code check and save answer, and how the account is paid; it also remembers the schedule
-  each month was saved with (`paymentModeOf`), so a month saved with two payments has its parts on every
-  screen, whatever the account's current schedule is. Builds that are not production show a small handle on the
-  end edge of the screen that opens the demo panel (`app/demo/`), where these are changed, the
-  language and the theme (light or dark, the same saved settings as in Settings) are switched and the screens no button leads to can be opened. The panel and the
-  controller go away with the fake data.
-- A repository can tell its screens that its data may have changed without the app saving it
-  (`Stream<void> changes`, for example `OverviewRepository` and `SalaryRepository`), and the Bloc
-  loads again. The fake ones follow `DemoController.dataChanges`, so switching the scenario or the
-  payment mode refreshes the visible screen while the other switches wait for the next request; a
-  real one can emit when the server pushes a change. A screen that saves updates its own state
-  with what it sent, so it never needs to load again after saving.
-- The fake account has one payment mode (one or two payments a month) and one scenario. A new
-  account starts as "empty" (so the Overview shows its first-launch screen) and signing in to an
-  existing one brings the data; the first-start pay question sets the mode.
+- Each feature defines its repository interfaces in `domain/`. Blocs and screens
+  use the same interfaces in both modes.
+- `lib/main.dart` reads `ApiConfig.current` at startup. A valid `API_BASE_URL`
+  selects the remote account and financial repositories in `data/remote/`.
+  They share the network layer and use the [pinned API](backend-api.md).
+  Invalid non-empty addresses fail at startup. Network errors stay visible.
+- An empty address selects in-memory implementations in `data/fake/` with
+  invented records. Keep these for demos and tests. The staging demo panel
+  exposes the fake account controls only when `DemoController.fakeAccount`
+  is true. Demo scenarios cover loading, empty, failure and no connection.
+- A repository can expose a `changes` stream to trigger a reload. Demo changes
+  come from `DemoController`. In connected builds, `DataChangesInterceptor`
+  notifies Overview and Reports after successful writes on this device.
 - A repository throws a `DataException` (`core/errors/`) when the server cannot be reached or fails;
   a Bloc turns it into a state, and the screen shows the full-screen "No connection" or
   "Something went wrong" view (`FlowPage` keeps the form underneath, so nothing typed is lost).
@@ -149,8 +137,8 @@ implementations with invented data; the device keeps only simple settings in
 contract, which only a feature's `data/` imports.
 
 - **`createPlainDio` / `createAuthenticatedDio`** build the Dio of the server from `ApiConfig`
-  (`core/environment/`): JSON only, long timeouts (the free staging server wakes slowly), and no
-  logging interceptor, ever, because requests hold personal and financial data.
+  (`core/environment/`) with long timeouts for the staging server, JSON by default and
+  no logging interceptor. CSV export requests bytes for the shared file.
 - **`AuthInterceptor`** puts the access token on the requests a feature says need it and keeps the
   session alive. Only `401 token_expired` refreshes, and the request is sent again once. One refresh
   runs at a time, and requests that expire together wait for it. The new pair is stored before it is

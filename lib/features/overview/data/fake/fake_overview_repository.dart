@@ -6,7 +6,7 @@ import 'package:money_scribe/features/overview/domain/debt_choice.dart';
 import 'package:money_scribe/features/overview/domain/month_overview.dart';
 import 'package:money_scribe/features/overview/domain/overview_repository.dart';
 
-/// An overview made of invented figures, until the server exists. It follows
+/// An overview with invented data for demo builds. It follows
 /// the demo panel: no data (the first launch), one payment or two, slow,
 /// failing or offline.
 class FakeOverviewRepository implements OverviewRepository {

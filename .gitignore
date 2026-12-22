@@ -76,3 +76,6 @@ docs/stitch-prompts.md
 # ── Local tooling ─────────────────────────────────────────────────────────────
 .claude/
 CLAUDE.md
+/AGENTS.md
+/.codex/
+/.agents/

@@ -6,7 +6,7 @@
 # Never edit the generated client by hand: change this file or the contract and
 # regenerate.
 swagger_parser:
-  # The contract pinned by scripts/sync-api.sh (a copy of a backend release).
+  # The contract pinned by scripts/sync-api.sh from a backend release or commit.
   schema_path: api/openapi.yaml
 
   # Shared code, so it sits in `core/` (see docs/architecture.md). Committed, so
@@ -14,10 +14,8 @@ swagger_parser:
   # client is current" job in ci.yml. Keep in step with scripts/generate-api.sh.
   output_directory: lib/core/api
 
-  language: dart
-
-  # json_serializable | freezed | dart_mappable. The app does not use freezed.
-  json_serializer: json_serializable
-
-  # One RestClient that groups the generated per-tag clients.
-  root_client: true
+  # Keep the existing facade name and the codecs used by the data layer.
+  generation:
+    root_api_class_name: RestClient
+    http_client: retrofit
+    serializer: json_serializable

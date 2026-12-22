@@ -18,7 +18,7 @@ description: Install a stable Flutter SDK (checksum verified) and cache the SDK 
 inputs:
   flutter-version:
     description: >-
-      Stable version to install: exact (3.35.4), a line (3.35 or 3.x), or empty
+      Stable version to install: exact (3.50.0), a line (3.50 or 3.x), or empty
       for the newest stable release.
     required: false
     default: ""
@@ -46,11 +46,11 @@ runs:
           *) echo "::error::setup-flutter supports x64 and arm64 runners, not $RUNNER_ARCH."; exit 1 ;;
         esac
 
-        # "3.x" and "3.35" select the newest stable release of that line.
+        # "3.x" and "3.50" select the newest stable release of that line.
         requested="${REQUESTED//[[:space:]]/}"
         while [[ "$requested" == *.x ]]; do requested="${requested%.x}"; done
         if [[ -n "$requested" && ! "$requested" =~ ^[0-9]+(\.[0-9]+){0,2}$ ]]; then
-          echo "::error::Unsupported flutter-version '$REQUESTED' (use 3.35.4, 3.35, 3.x or leave it empty)."
+          echo "::error::Unsupported flutter-version '$REQUESTED' (use 3.50.0, 3.50, 3.x or leave it empty)."
           exit 1
         fi
 

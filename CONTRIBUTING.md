@@ -9,7 +9,7 @@ In scope: the app (`lib/`, `test/`, the platform folders), its documentation, an
 Out of scope:
 
 - Anything that belongs in the dev image (SDKs, system packages, shell aliases, the prompt). That is [`flutter-devcontainer`](https://github.com/alihaidar0/flutter-devcontainer).
-- Analytics, crash reporting or tracking of what users do, for now; this is revisited when the app is connected to the backend.
+- Analytics, crash reporting and user tracking.
 - Server code. The server is the Django project in the `money-scribe-backend` repository; an API change is requested there as an issue and reaches this app through the pinned contract ([`docs/backend-api.md`](docs/backend-api.md)).
 
 ## Branching and pull requests
@@ -56,17 +56,17 @@ Valid types: `feat` `fix` `docs` `style` `refactor` `perf` `test` `build` `ci` `
 
 ## Making changes
 
-- **Structure** — feature-first and layered: `lib/app/` (app shell, theme, router), `lib/core/` (shared code), `lib/features/<name>/{data,domain,application,presentation}`. `test/` mirrors `lib/`.
+- **Structure** — feature-first and layered: `lib/app/` (app shell, theme, router), `lib/core/` (shared code), `lib/features/<name>/{data,domain,bloc,presentation}`. `test/` mirrors `lib/`.
 - **Money** — never use `double` for amounts. Amounts are integer minor units with an ISO 4217 currency code, wrapped in the `Money` value object; rounding happens in one place only. Amounts in different currencies are never added without an explicit conversion.
 - **Dates** — timestamps are stored in UTC and converted to local time only for display. Periods (months, reports) define their boundaries explicitly.
-- **Data** — the server is the only place financial data is stored; the app has no local database. The device keeps only simple, non-financial settings (language, theme, and similar) in `shared_preferences`; never put amounts, names or credentials there. Until the app is connected to the backend, the repositories read invented data from fake data sources, and no real financial data is ever entered. All data access sits behind repository interfaces, so the fake sources can be replaced by the server. Transactions are the record; balances are derived, never edited directly. Deleting a financial record is explicit and confirmed. The app needs a connection once the server is in use, so every screen has loading and error states. CSV export and import must round-trip without loss.
+- **Data** — `lib/main.dart` selects remote repositories when `API_BASE_URL` is configured and in-memory fakes with invented data when it is empty. Keep both behind the same domain interfaces. Financial records live on the server. Keep simple preferences in `shared_preferences` and credentials in platform secure storage. Derive balances from records, confirm deletions and test CSV round trips. Cover loading, empty, error and no-connection states.
 - **Privacy** — no amounts, account names or personal data in logs, crash reports or test fixtures; tests use invented numbers. Secrets only through `--dart-define` or a local `.env` (see `.env.example`), never in source; server credentials and admin keys never belong in the app or the repository.
 - **Text and formatting** — user-facing strings live in the ARB files in `lib/core/l10n/arb/` (`app_en.arb` is the template, `app_ar.arb` the translation; every English message needs a `description` and every message needs both languages). The Dart code is generated from them into `lib/core/l10n/generated/` (not committed) on every `flutter pub get`, `flutter run` and `flutter build`, or by `flutter gen-l10n`; read the strings with `context.l10n`. Layouts must work left to right and right to left: use directional values (`EdgeInsetsDirectional`, `AlignmentDirectional`, `start` and `end`), never `left` and `right`. Every new screen is added to the list in `test/app/layout_test.dart`, which checks it in both languages and at 200% text size. Currency and dates are formatted with `intl`, never by hand, and numbers always use Western digits (0123456789), also in Arabic.
-- **API contract** — the app talks to the backend through a pinned contract (`api/openapi.yaml`, a copy of a backend release) and the client generated from it in `lib/core/api/`. Never edit either by hand: pin a release with `scripts/sync-api.sh vX.Y.Z` and regenerate with `scripts/generate-api.sh`. The **API client is current** job fails a pull request whose client does not match the contract. Only the data layer of a feature uses the client. See [`docs/backend-api.md`](docs/backend-api.md).
+- **API contract** — `api/openapi.yaml` is pinned to the release or commit in `api/BACKEND_VERSION`. Use `scripts/sync-api.sh` to update both and regenerate `lib/core/api/`. Use `scripts/generate-api.sh` for generator-only changes. Never edit generated files by hand. Only feature data layers use the client. See [`docs/backend-api.md`](docs/backend-api.md) for the migration and CI checks.
 - **Environments** — the app has two flavors, `staging` (the `develop` branch) and `production` (the `main` branch), with their own application IDs, signing keys and draft releases; `flutter run` starts staging. Read the environment through `AppEnvironment`, never by comparing strings. See `docs/environments.md` and `docs/android-signing.md`.
 - **Accessibility** — semantic labels, sufficient contrast, scalable text, and no meaning carried by colour alone (income and expense also differ by sign or icon).
 - **Dependencies** — pin every package version in `pubspec.yaml` and commit `pubspec.lock`. GitHub Actions are pinned to a full commit SHA with a `# vX.Y.Z` comment.
-- **Toolchain** — the dev image and Flutter are frozen by `scripts/pin-image.sh` (`docker-compose.yml` and `environment: flutter:` in `pubspec.yaml`). Move to a newer toolchain only through a reviewed pull request, and update the Stack table in `README.md` in the same change.
+- **Toolchain** — review the Flutter release in `docker-compose.yml`, `pubspec.yaml`, `pubspec.lock` and the README stack table together. A container image bump can change Flutter even when the SDK pins stay unchanged. Use `scripts/pin-image.sh` from the matching image when upgrading.
 - **Node stays on 24**, matching the image. `engines.node` and the Dependabot ignore rule must agree.
 - **Shell scripts and hooks use LF line endings** and are executable in Git; a CRLF script fails inside the container.
 - **Workflow hygiene** — least-privilege `permissions:`, `persist-credentials: false` on checkout, `timeout-minutes` on every job, and `${{ }}` values reach `run:` scripts through `env:`, never inline.
@@ -78,7 +78,7 @@ Valid types: `feat` `fix` `docs` `style` `refactor` `perf` `test` `build` `ci` `
 The same checks CI runs on a pull request that changes Dart files, strings, assets or settings (the `pre-commit` hook runs the part that your commit needs):
 
 ```bash
-dart format --set-exit-if-changed .
+dart format --output=none --set-exit-if-changed .
 flutter analyze --fatal-infos
 flutter test
 ```

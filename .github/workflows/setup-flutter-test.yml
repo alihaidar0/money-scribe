@@ -35,7 +35,7 @@ jobs:
         include:
           - { os: ubuntu-24.04, version: "" }
           - { os: ubuntu-24.04, version: "3.x" }
-          - { os: ubuntu-24.04, version: "3.35.4" }
+          - { os: ubuntu-24.04, version: "3.50.0" }
           - { os: macos-15, version: "" }
     steps:
       - name: Checkout

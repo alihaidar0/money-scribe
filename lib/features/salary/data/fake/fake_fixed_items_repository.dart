@@ -7,7 +7,7 @@ import 'package:money_scribe/features/salary/domain/fixed_items_copy_refusal.dar
 import 'package:money_scribe/features/salary/domain/fixed_items_repository.dart';
 import 'package:money_scribe/features/salary/domain/salary_repository.dart';
 
-/// Fixed items made of invented figures, until the server exists. It follows
+/// Fixed items with invented data for demo builds. It follows
 /// the demo panel: no data, slow, failing or offline. What the app adds,
 /// changes or deletes is kept in memory for as long as it runs.
 ///

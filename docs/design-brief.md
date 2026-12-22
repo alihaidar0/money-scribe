@@ -14,8 +14,8 @@ what a spreadsheet handles poorly: everyday purchases and debts.
 - **Server-backed:** the data lives on the server and the app needs a connection
   to show it, so every screen needs clear loading, error and "no connection"
   states with a way to try again. No ads. The person has an account (email and
-  password, section 3.9); the account screens talk to the real server, and the
-  other features still show invented sample data until the server offers them.
+  password, section 3.9). Account and financial screens use the same server
+  connection. Use invented data for design previews and screenshots.
 - **Precise:** amounts are exact to the minor unit (kopecks, cents), and the user
   must be able to trust every number on screen.
 - **Private:** an optional app lock protects the data.

@@ -1,26 +1,18 @@
 # Backend API
 
-The data of Money Scribe lives on the server. The server is the Django project in the
-`money-scribe-backend` repository, and the two repositories agree on the API through **one
-written contract**: an OpenAPI file that the backend generates from its code and attaches to
-every release as `openapi.yaml`. This page explains how the app pins a release of that contract,
-generates its typed client from it, keeps the two in step, and finds the server.
+Money Scribe uses the Django backend in `money-scribe-backend`. The app pins
+[its OpenAPI contract](../api/openapi.yaml) from a release or commit and records
+the [exact revision](../api/BACKEND_VERSION). The contract determines the API
+surface. The build-time `API_BASE_URL` selects remote or demo repositories.
 
-The working agreement between the two sides (who decides what, how an endpoint is requested and
-reviewed) is in the backend repository, in its `docs/api-collaboration.md`. An API request is an
-issue in the **backend** repository; link it from a task here as `alihaidar0/money-scribe-backend#12`.
-
-Until a contract is pinned the app keeps reading invented data from its fake repositories
-([`architecture.md`](architecture.md), *Fake data now, the server later*), and nothing on this page
-runs: every check below is skipped without `api/openapi.yaml`.
-
-The endpoints after authentication and salary (accounts, categories, transactions, debts, reports, the
-Overview, sessions and CSV) are agreed with the backend and described in
-[`backend-data-api.md`](backend-data-api.md); they join this page once their contract is pinned.
+Request API changes in the backend repository following its
+`docs/api-collaboration.md`. This guide covers the client, authentication,
+salary and settings. See [the data API](backend-data-api.md) for accounts,
+transactions, debts, reports, sessions and CSV transfers.
 
 ```mermaid
 flowchart LR
-    BE["Backend release vX.Y.Z<br/>asset: openapi.yaml"] -->|"scripts/sync-api.sh vX.Y.Z"| PIN["api/openapi.yaml<br/>api/BACKEND_VERSION"]
+    BE["Backend release or commit"] -->|"scripts/sync-api.sh"| PIN["api/openapi.yaml<br/>api/BACKEND_VERSION"]
     PIN -->|"scripts/generate-api.sh"| GEN["lib/core/api<br/>(committed)"]
     GEN --> REMOTE["features/&lt;name&gt;/data/remote/<br/>repository implementations"]
     PIN -.->|"CI: API client is current"| GEN
@@ -29,7 +21,7 @@ flowchart LR
 | Piece | What it is |
 | --- | --- |
 | `api/BACKEND_REPO` | One line, `OWNER/REPO` of the backend repository |
-| `api/openapi.yaml` | The pinned contract: a verbatim copy of a release asset; never edited |
+| `api/openapi.yaml` | Verbatim copy of the release asset or the schema at the pinned commit |
 | `api/BACKEND_VERSION` | The release tag (or, before the first release, the commit) that was pinned |
 | `swagger_parser.yaml` | Settings of the client generator |
 | `lib/core/api/` | The generated client (Retrofit and Dio, `json_serializable` models); committed, never edited |
@@ -37,40 +29,29 @@ flowchart LR
 | **API client is current** (`ci.yml`) | Fails a pull request whose client does not match the contract |
 | `backend-contract.yml` | Optional weekly reminder that the backend has a newer release |
 
-## 1. First time: connect the app to the backend
+## 1. Prepare the checkout
 
-Done once, in its own pull request, when the backend has published its first release.
+The repository already includes the backend identifier, contract, generator
+settings and typed client. Use the dev container and resolve the versions in
+`pubspec.yaml` and `pubspec.lock` with `flutter pub get --enforce-lockfile`.
+Regenerating from the checked-in contract requires no backend credentials.
+For a new pin, `scripts/sync-api.sh` requires GitHub CLI access to the repository
+in `api/BACKEND_REPO`. Sign in with `gh auth login` if needed.
 
-1. **Add the packages.** The generator writes [Retrofit](https://pub.dev/packages/retrofit) clients on
-   top of [Dio](https://pub.dev/packages/dio), with `json_serializable` models. Every package of
-   the app is pinned to an exact version, so give the versions to `flutter pub add` (these are the
-   versions that resolve with the other packages today; Dependabot keeps them current):
+### Migrating the client to swagger_parser 2
 
-   ```bash
-   flutter pub add dio:5.11.1 retrofit:4.10.0 json_annotation:4.12.0
-   flutter pub add --dev build_runner:2.16.1 json_serializable:6.15.2 retrofit_generator:10.3.3 swagger_parser:1.45.0
-   ```
+The v2 [generation settings](https://github.com/Carapacik/swagger_parser/blob/2.4.0/swagger_parser/CONFIGURATION.md)
+select Retrofit, `json_serializable` and the `RestClient` facade. The v1 client
+uses `export.dart`. The v2 generator writes `exports.dart` and uses ownership
+markers to decide which files it can replace.
 
-2. **Name the backend repository:**
-
-   ```bash
-   mkdir -p api
-   echo 'alihaidar0/money-scribe-backend' > api/BACKEND_REPO
-   ```
-
-3. **Sign in to GitHub** with an account that can read the backend (needed for a private
-   repository; the token stays in `gh`'s own store, the scripts never print or save it):
-
-   ```bash
-   gh auth login
-   ```
-
-4. **Pin a release and generate the client** (section 2).
-5. **Commit** `api/`, `lib/core/api/`, `pubspec.yaml` and `pubspec.lock` together.
-
-The analyzer, the spell checker and the diff view are already set up for the generated folder
-(`analysis_options.yaml`, `cspell.json`, `.gitattributes`), and the pre-commit hook and the
-**Format** job skip `api/openapi.yaml`, which must stay byte-identical to the release asset.
+For the first regeneration, use a disposable checkout with an empty
+`lib/core/api/` to avoid collisions and stale v1 files. Run
+`scripts/generate-api.sh` there and review the complete replacement tree.
+Check imports, generated method signatures, nullable fields, enum mappings
+and date serialization in the consuming data layers and tests. Include
+obsolete file removals in the same change. The migration is complete when
+analysis, tests and a second generation against the committed tree pass.
 
 ## 2. Pin a release and generate the client
 
@@ -102,17 +83,18 @@ fails, so the contract and its version note never disagree.
 
 ## 3. The CI check: API client is current
 
-When a pull request has both `pubspec.lock` and `api/openapi.yaml`, the **API client is current**
-job of `ci.yml` runs `scripts/generate-api.sh` and fails if `lib/core/api/` differs from what is
-committed (including files that were generated but never committed). It is part of the required
-**CI passed** check and is skipped while no contract is pinned. If it fails, run
-`scripts/generate-api.sh` and commit the result.
+For changes covered by `scripts/dart-affecting.sh` and for release PRs,
+the **API client is current** job in `ci.yml` runs `scripts/generate-api.sh`
+with the locked dependencies. It fails on generator errors or any changes
+under `lib/core/api/`, including untracked files. This job contributes to
+the required **CI passed** check. Inspect the first generator error before
+trying to refresh the client.
 
 ## 4. Move to a new backend release
 
 1. Read the release notes of the backend and look for entries labelled `breaking change`.
 2. Run `scripts/sync-api.sh vX.Y.Z` with the new tag.
-3. Let the compiler (`fanalyze`) and the tests show what changed, and fix the code.
+3. Run `flutter analyze --fatal-infos` and `flutter test`. Adapt the data layer to contract changes.
 4. Open a pull request with `api/` and `lib/core/api/`. Merge when the app builds and its tests pass.
 
 The `backend-contract.yml` workflow can remind you. Every Monday it compares `api/BACKEND_VERSION`
@@ -130,14 +112,14 @@ The generated client is shared code, so it lives in `core/` and follows the laye
 - A feature keeps its repository **interface** in `domain/`. The remote implementation goes in
   `data/remote/remote_<name>_repository.dart`: it calls the generated client, maps the generated
   models to the feature's entities, and turns errors into the failures the Bloc already knows.
-- `main` builds the Dio instance and the `RestClient` once and passes them to the remote
-  repositories. Switching a feature means choosing its remote repository in `main` and deleting its
-  `data/fake/` folder; `bloc/` and `presentation/` do not change.
+- `main` wires the authenticated Dio instance into the remote repositories.
+  Feature data layers construct their own clients. Keep `data/fake/` alongside
+  the remote implementations for builds without a server address.
 - Generated models never reach a Bloc or a screen. The architecture test enforces it.
 - **Amounts.** A decimal field is declared in the contract as `type: string, format: decimal`, so
   the generated model holds a `String`. Read it with `Money.tryParse(text, currency)` (lossless),
   never with `double`; send it back with `Money.toDecimalString()`.
-- **Dates** arrive as ISO 8601 UTC timestamps; convert to local time only for display.
+- **Dates** use `YYYY-MM-DD` for calendar days. Store timestamps in UTC and convert them to local time for display.
 - **Nothing sensitive in logs.** Do not add a Dio logging interceptor that prints requests or
   responses: they hold amounts and personal data.
 
@@ -263,8 +245,8 @@ client already writes `/api/v1/...` in every path, so an address with `/api/v1` 
 `10.0.2.2` in a debug build), a path, a query and a login, and stops the app at start with a
 message that does not repeat the value, so a mistake is found at once.
 
-An **empty value means "no server"**. The app then keeps its fake repositories: this is how the
-production build behaves until the production backend exists, and how every test build behaves.
+An empty address selects in-memory account and financial repositories in any
+flavor. The flavor alone does not determine which data source is used.
 
 The address is public once the app is built: it is compiled in, and obfuscation does not hide
 strings. Keeping it out of Git is about not advertising hosts in a public repository and about
@@ -326,10 +308,9 @@ the approach in its
 
 The first API step is authentication: register, verify email, resend the code, sign in, refresh, sign
 out and read the profile. It was agreed with the backend in `alihaidar0/money-scribe-backend#13`. The
-contract is pinned (`api/BACKEND_VERSION` says at which backend commit) and **the contract wins** over
-this summary. A build with a server address (`API_BASE_URL`, section 6) uses the real account,
-`RemoteAuthRepository`; a build without one keeps the fake repository. The rest of the app is still
-fake.
+contract is pinned in `api/BACKEND_VERSION`. A configured build uses
+`RemoteAuthRepository` and the remote financial repositories. See
+[repository selection](architecture.md#remote-and-demo-repositories).
 
 All paths are under `/api/v1/auth/`.
 
@@ -796,11 +777,10 @@ endpoint.
   call (`ApiFailure`). A `429` without it (the contract says it always has one) gets a wait of 30
   seconds, so the screen never counts down from zero.
 - **The platform** is only `android` or `ios`; the contract lists `web`, which the app never sends.
-- **Required fields of a `PATCH`.** The generated body of the settings and the fixed item `PATCH` marks every
-  field required, so an edit sends them all: the fixed item sends its whole draft, and the settings edit
-  reads the settings first and sends them with `If-Match`.
-- **Nullable enums** must be one enum reference with `nullable: true`; a `oneOf` with a null alternative
-  generates a class that does not compile (backend commit `c2c1df4`).
+- **Partial updates.** Recheck the generated settings and fixed item request
+  models after a generator upgrade. Preserve the difference between an omitted
+  field and an explicit null. Verify that updates still send the expected version.
+- **Nullable enums.** Exercise both null and known enum values in repository tests.
 - **The generated client is not analyzed** (`lib/core/api` is excluded), so a broken one shows up as a test
   that cannot load, not as an analyzer error.
 

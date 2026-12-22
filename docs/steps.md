@@ -18,7 +18,7 @@ The build plan for **Money Scribe: Budget & Expense Tracker**, as a checklist. E
 
 ## 2. Quality baseline
 
-- [x] Pre-commit hook runs every CI check (format, analyze, tests, file hygiene)
+- [x] Pre-commit checks staged file hygiene and runs the applicable Dart checks
 - [x] Smart checks: the commit hook runs only the tests a change can reach and skips non-Dart commits; CI skips Flutter jobs for non-Dart pull requests and splits the tests in three shards
 - [x] CI runs the test shards at the same time as format and analyze, not after them
 - [x] First smoke test in `test/`
@@ -30,26 +30,27 @@ The build plan for **Money Scribe: Budget & Expense Tracker**, as a checklist. E
 - [x] Localization with ARB files: English and Arabic, with the language following the system and a setting
 - [x] Arabic font and right-to-left layout, added to the design system and checked on every screen
 - [x] State management with Bloc (`flutter_bloc`, events in every feature), documented in [`architecture.md`](architecture.md)
-- [ ] Data layer base: repository interfaces with fake data sources (invented data), one feature at a time, replaced by the server later
-- [ ] Immutable models (sealed classes, `json_serializable` for DTOs), added with the first model that needs it
+- [x] Domain repository interfaces with remote and in-memory demo implementations
+- [x] Immutable domain models and generated `json_serializable` DTOs
 
 ## 3. Core features
 
 - [x] `Money` value object: integer minor units, currency code, one place for rounding, Western digits in every language
 - [x] Salary calculation: one or two payments a month, every line rounded to the kopeck (pure Dart, tests)
-- [ ] Monthly salary calculator, with every month saved
-- [ ] Recurring monthly income and expenses
-- [ ] Transactions and purchases
-- [ ] Debts: borrowed and lent, partial repayments, settled status
-- [ ] Backend and sign-in, with the server as the only place the data is stored (the Django backend; steps in section 7)
+- [x] Monthly salary calculator, with every month saved
+- [x] Recurring monthly income and expenses
+- [x] Transactions and purchases
+- [x] Debts: borrowed and lent, partial repayments, settled status
+- [x] Backend and sign-in, with the server as the only place the data is stored (the Django backend; steps in section 7)
 - [ ] Decide on crash reporting and opt-in analytics (none until then; never amounts or personal data)
 - [ ] Notifications: local reminders first (for example debts due); push messages through Firebase Cloud Messaging are tested from the Firebase console until the backend can send them
 
 ## 4. Insight and polish
 
-- [ ] Monthly overview
-- [ ] Reports: by category, month over month, debts summary
-- [ ] CSV export and import that round-trips without loss
+- [x] Monthly overview
+- [x] Reports: by category, month over month, debts summary
+- [x] CSV export and import with a dry run and row-level results
+- [ ] Verify lossless export and re-import across all supported datasets
 - [x] App lock: a salted hash of the PIN in secure storage, pauses and a limit on wrong PINs, the fingerprint through the system, a timeout the person chooses, and a secure window in production
 - [ ] Accessibility review
 
@@ -68,8 +69,8 @@ To do, in this order, one step at a time:
 - [x] Add the four staging secrets (`ANDROID_KEYSTORE_BASE64`, `ANDROID_STORE_PASSWORD`, `ANDROID_KEY_PASSWORD`, `ANDROID_KEY_ALIAS`) and the variable `ANDROID_CERT_SHA256`
 - [x] Untick "Allow administrators to bypass configured protection rules" on the `staging` environment
 - [x] Merge the environments pull request; check the first staging build and the "Staging" draft release
-- [x] Dependencies updated to the latest versions that resolve with Flutter 3.47.7 (Firebase 5.1.0 and 17.0.1, `go_router` 18.1.1, the code generators); the 13 packages held back by the SDK move with the Flutter update below
-- [x] Toolchain update, as its own pull request: a dev image with the latest stable Flutter, pin it, refresh the lock file
+- [x] Refresh application dependencies and code generators alongside the pinned SDK
+- [x] Pin the dev image and SDK and refresh the lockfile in a toolchain PR
 - [x] Create the upload signing key and back it up
 - [x] Create the `production` GitHub environment, restricted to `main`, and untick "Allow administrators to bypass configured protection rules"
 - [x] Add the four production secrets (same names as staging, with the upload key's values) and the variable `ANDROID_CERT_SHA256`
@@ -92,7 +93,7 @@ To do, in this order, one step at a time:
 
 ## 6. Screens
 
-Every screen of the design is built with fake data, checked on the emulator, and then ticked. The IDs come from the design prompts, which are kept locally; a screen with a one-payment and a two-payment version has a line for each.
+Use invented demo data for visual checks. Tick each screen after emulator review. Check connected behavior separately against staging.
 
 ### Foundations
 
@@ -141,7 +142,7 @@ Every screen of the design is built with fake data, checked on the emulator, and
 - [x] Register: passwords differ, and the countdown on the button while the server asks to wait
 - [x] Verify email: 6 digits, the hint for an existing account, and the dead code after too many tries
 - [x] "Try again shortly" state when the server is busy (sign in, register, verify email)
-- [x] "Not available yet" state for changing a password and deleting the account, until the server offers them
+- [x] Password changes and account deletion use the connected account service
 
 ### B. Overview
 
@@ -300,26 +301,22 @@ Every screen of the design is built with fake data, checked on the emulator, and
 
 ## 7. Backend connection
 
-The server is the Django backend. The app pins one release of its API contract and generates its client from it; the full guide is [`backend-api.md`](backend-api.md). Do the steps in order, one pull request each unless noted.
+The app pins the Django API at a release or commit. See [the API guide](backend-api.md).
 
-Done in the repository:
+- [x] Contract tooling, generated client, CI freshness check and weekly reminder workflow
+- [x] Pin the client packages and record the backend repository, version and schema in `api/`
+- [x] Configure `API_BASE_URL` for local launches and signed builds
+- [x] Allow cleartext access to local development hosts only in debug builds
+- [x] Shared Dio configuration, token interceptor and error handling in `core/network/`
+- [x] Idempotency keys, conditional requests, conflict handling and same-origin pagination
+- [x] Select remote or demo repositories in `main` based on the configured server address
+- [x] Document the connected backend and the demo mode
+- [ ] Regenerate the client with swagger_parser 2 and verify consumers and CI
+- [ ] Confirm the first immutable backend release with its OpenAPI asset and pin the release tag
+- [ ] Verify local backend CORS and allowed hosts
+- [ ] Optional weekly reminder configuration for `backend-contract.yml`
 
-- [x] Contract tooling: pin a backend release, generate the client, check it in CI, weekly reminder workflow
-
-To do:
-
-- [ ] Backend: first release with `openapi.yaml` attached and immutable releases on (backend repository)
-- [x] Add the client packages with `flutter pub add`, every version pinned exactly
-- [ ] Create `api/BACKEND_REPO`, sign in with `gh auth login`, run `scripts/sync-api.sh vX.Y.Z`, commit `api/` and `lib/core/api/`
-- [x] `API_BASE_URL` per environment: ignored `.env.staging` and `.env.production`, a variable of each GitHub environment, and the launch configurations
-- [ ] Local backend: debug-only cleartext exception for the emulator; CORS and allowed hosts on the backend
-- [x] Dio instance, token interceptor and one error parser in `core/network/`
-- [x] Write safety in the app: one `Idempotency-Key` per action kept until it has an answer, `If-Match` and `If-None-Match`, `412` and `409 idempotency_in_progress`, and reading every page of a list
-- [ ] Remote repositories, one feature at a time: `data/remote/`, switch in `main`, delete `data/fake/`
-- [ ] Optional: repository variable `BACKEND_REPO` (and secret `BACKEND_READ_TOKEN` if private) for the weekly reminder
-- [x] Update `SECURITY.md`, `CONTRIBUTING.md`, the design brief and `docs/DESIGN.md` for the connected backend
-
-Authentication step (agreed with the backend, summary in [`backend-api.md`](backend-api.md) section 7). The contract is pinned; the screens and the fake account follow it first, then the app connects to the server:
+Authentication and account settings ([API guide, section 7](backend-api.md#7-authentication-connected))
 
 - [x] Backend: merge `openapi/schema.yaml` for register, verify email, resend, sign in, refresh, sign out and profile
 - [x] Pin the schema, generate the client on a scratch copy first, and check the optional fields and the extra error members
@@ -348,7 +345,7 @@ Authentication step (agreed with the backend, summary in [`backend-api.md`](back
 - [x] Edit the name
 - [x] Change email: new address, code, cancel (a new code asks for the password again)
 
-Salary step (agreed with the backend; the screens and the fake data follow the agreed contract first, the remote repositories come when the contract is pinned):
+Salary and fixed items
 
 - [x] Versions on a month and on a fixed item; a save, edit or delete of a stale one is refused and the person chooses what to do
 - [x] A new month starts with the figures of the last saved month (currency, base salary, food allowance, working hours, tax rate, pay schedule); the monthly numbers stay empty
@@ -357,7 +354,7 @@ Salary step (agreed with the backend; the screens and the fake data follow the a
 - [x] Results, payments and balances as the server calculates them, next to the live preview
 - [x] Remote salary and fixed items repositories (month, history, defaults, per-item calls); the copy comes with "Copy from last month"
 
-Money data step (agreed with the backend, backend issues #63 to #69; summary in [`backend-data-api.md`](backend-data-api.md)). Each line waits for its endpoint to be merged and pinned; until then the screens and the fake data follow the agreement:
+Financial records, sessions and CSV ([data API](backend-data-api.md))
 
 - [x] Hardening (#63): the reference (`X-Request-ID`) on the error screen, a countdown for any `429`, `400 invalid_characters`, and the removal of control and direction-override characters from every text field
 - [x] Follow a `next` link only when it points at the API address
@@ -375,7 +372,7 @@ Money data step (agreed with the backend, backend issues #63 to #69; summary in 
 - [x] Overview and Reports: the part cards show their days, and the days of the chosen period show under the Month / Part choice
 - [x] Income: choose the part it counts toward, and show the part it joined
 - [ ] Privacy policy and store forms: transactions and third-party names, sessions with the network cut to /24 or /48, the security activity, the export email
-- [ ] Pin each merged contract, generate the client on a scratch copy first, and check on staging before the screens switch to the server
+- [ ] For each new contract, regenerate in a scratch copy and verify staging compatibility
 
 ## 8. Security audit follow-ups
 
@@ -388,7 +385,7 @@ Applied:
 - [x] No backup or phone-to-phone transfer of app data on Android 12 and later
 - [x] iOS Keychain items stay on the device they were made on
 - [x] Uncaught errors are logged by type only, and Bloc events only in debug builds
-- [x] Toolchain moved to Flutter 3.47.8 and Dart 3.13.7
+- [x] Pin Flutter 3.50.0 and Dart 3.14.0 in the project and align the dev image
 
 Waiting:
 

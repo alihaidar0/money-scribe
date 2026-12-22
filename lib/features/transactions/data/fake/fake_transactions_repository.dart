@@ -9,7 +9,7 @@ import 'package:money_scribe/features/transactions/domain/transaction_filter.dar
 import 'package:money_scribe/features/transactions/domain/transactions_page.dart';
 import 'package:money_scribe/features/transactions/domain/transactions_repository.dart';
 
-/// Transactions made of invented figures, until the server exists. It follows
+/// Transactions with invented data for demo builds. It follows
 /// the demo panel: no data, one payment or two, slow, failing or offline.
 /// What the app adds, changes or deletes is kept in memory for as long as it
 /// runs.

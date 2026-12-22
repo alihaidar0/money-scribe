@@ -2,13 +2,11 @@
 
 ## Scope
 
-Money Scribe is a personal finance tracker. It stores the user's financial
-records (salary, income, expenses, purchases and debts). Once the backend
-exists, they live only on the server; the device keeps simple settings, such
-as the language, and nothing else, so protecting that data is the main
-security concern. The account (sign-in, sessions, changing the password and the
-email, deleting the account) already talks to the real server; the other
-features still show invented sample data until the server offers them.
+Money Scribe handles financial records and account data. A build configured
+with a valid `API_BASE_URL` uses the Django backend for authentication,
+sessions, financial records, reports and CSV transfers. With an empty address,
+the app uses in-memory repositories with invented data. Connection failures
+never switch a connected session to demo mode.
 
 In scope:
 
@@ -38,9 +36,12 @@ Only the latest release (the newest tag on `main`) receives security fixes.
 - Financial data lives on the server, not on the device; it is sent only over
   encrypted connections (a build refuses a plain-text server address, except
   a backend on the developer's own machine in a debug build). The
-  device keeps only non-financial settings and, after sign-in, the session
-  tokens in the platform's secure storage. The app sends no analytics or
-  tracking data.
+  device keeps non-financial preferences separately from session tokens,
+  device identifiers and lock material in platform secure storage. The app
+  sends no analytics or tracking data.
+- CSV exports can contain financial and personal information. The app stages
+  the file in its private cache for sharing and cleans it up on the next export
+  or app start. Copies shared outside the app are outside that cleanup.
 - A password is sent as typed and never stored, logged or kept after the call;
   asking for it again (a new code to change the email) is done with a dialog.
   The app applies no password rule of its own: the server owns the policy.
