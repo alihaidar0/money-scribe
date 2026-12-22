@@ -1,5 +1,5 @@
 import 'package:dio/dio.dart';
-import 'package:money_scribe/core/api/export.dart';
+import 'package:money_scribe/core/api/exports.dart';
 import 'package:money_scribe/core/device/device_info.dart';
 import 'package:money_scribe/core/device/time_zone_source.dart';
 import 'package:money_scribe/core/environment/api_config.dart';

@@ -1,5 +1,5 @@
 import 'package:dio/dio.dart';
-import 'package:money_scribe/core/api/export.dart' as api;
+import 'package:money_scribe/core/api/exports.dart' as api;
 import 'package:money_scribe/core/errors/data_exception.dart';
 import 'package:money_scribe/core/money/currency.dart';
 import 'package:money_scribe/core/money/money.dart';

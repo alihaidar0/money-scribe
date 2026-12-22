@@ -1,4 +1,4 @@
-import 'package:money_scribe/core/api/export.dart';
+import 'package:money_scribe/core/api/exports.dart';
 import 'package:money_scribe/core/device/device_info.dart';
 
 /// The label of this device that the server keeps with a session, built from

@@ -1,4 +1,4 @@
-import 'package:money_scribe/core/api/export.dart' as api;
+import 'package:money_scribe/core/api/exports.dart' as api;
 import 'package:money_scribe/features/sessions/domain/device_session.dart';
 import 'package:money_scribe/features/sessions/domain/security_event.dart';
 

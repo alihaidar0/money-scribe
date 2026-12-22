@@ -1,4 +1,4 @@
-import 'package:money_scribe/core/api/export.dart' as api;
+import 'package:money_scribe/core/api/exports.dart' as api;
 import 'package:money_scribe/core/categories/category_icon.dart';
 import 'package:money_scribe/core/dates/year_month.dart';
 import 'package:money_scribe/core/debts/debt_enums.dart';
