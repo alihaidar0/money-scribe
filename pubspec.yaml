@@ -34,7 +34,7 @@ dependencies:
   lucide_icons_flutter: 4.0.5
   meta: 1.19.0
   package_info_plus: 10.2.2
-  path_provider: 2.1.6
+  path_provider: 2.1.7
   retrofit: 4.10.0
   share_plus: 13.3.1
   shared_preferences: 2.5.6
